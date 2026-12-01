@@ -5,6 +5,8 @@ on:
     branches: [master, security/*]
   pull_request:
     branches: [master]
+  # auto-release.yml waits on this workflow for the tagged ref.
+  workflow_call:
 
 jobs:
   build-and-test:

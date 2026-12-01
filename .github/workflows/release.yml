@@ -6,8 +6,16 @@ on:
     paths-ignore:
       - '.devcontainer/**'
     tags-ignore: ['**']
+  workflow_dispatch:
+
+# Merges that land seconds apart queue here instead of racing to push.
+concurrency:
+  group: release-master
+  cancel-in-progress: false
 
 jobs:
   release:
     uses: brickhouse-tech/.github/.github/workflows/release.yml@main
+    with:
+      release-latest: true
     secrets: inherit
