@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.7](https://github.com///compare/v1.10.6...v1.10.7) (2026-12-03)
+
 ## [1.10.6](https://github.com///compare/v1.10.5...v1.10.6) (2026-12-01)
 
 ## [1.10.5](https://github.com///compare/v1.10.4...v1.10.5) (2026-12-01)
