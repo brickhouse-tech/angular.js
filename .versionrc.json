@@ -1,0 +1,6 @@
+{
+  "commitUrlFormat": "https://github.com/brickhouse-tech/angular.js/commit/{{hash}}",
+  "compareUrlFormat": "https://github.com/brickhouse-tech/angular.js/compare/{{previousTag}}...{{currentTag}}",
+  "issueUrlFormat": "https://github.com/brickhouse-tech/angular.js/issues/{{id}}",
+  "userUrlFormat": "https://github.com/{{user}}"
+}
