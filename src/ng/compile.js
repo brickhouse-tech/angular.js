@@ -2094,40 +2094,42 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       // `$sce.trustAsHtml` on the whole `img` tag and inject it into the DOM using the
       // `ng-bind-html` directive.
 
-      var result = '';
+      // Split candidates exactly as the HTML spec's "parse a srcset attribute" algorithm does, so the
+      // URLs sanitized here are the URLs the browser loads (CVE-2024-8372). A URL runs to the next
+      // whitespace and may contain commas; its descriptors run to the next comma outside parentheses.
+      // The scan is linear; the regex split it replaces was quadratic (CVE-2024-21490).
+      var candidates = [];
+      var length = value.length;
+      var pos = 0;
+      while (true) {
+        while (pos < length && (isSrcsetSpace(value.charAt(pos)) || value.charAt(pos) === ',')) pos++;
+        if (pos >= length) break;
 
-      // Security fix: Replace regex-based srcset splitting to prevent ReDoS
-      // (SNYK-JS-ANGULAR-6091113, CVSSv3 7.5 HIGH)
-      // The original regex /(\s+\d+x\s*,|\s+\d+w\s*,|\s+,|,\s+)/ is vulnerable to
-      // super-linear backtracking when given long strings of whitespace.
-      // Fix: Split on commas only, then parse each entry for URI + descriptor.
-      var trimmedSrcset = trim(value);
-      var entries = trimmedSrcset.split(',');
-
-      for (var i = 0; i < entries.length; i++) {
-        var entry = trim(entries[i]);
-        if (!entry) continue;
-
-        // Split entry into URI and optional descriptor (e.g., "100w" or "2x")
-        // The descriptor is always the last whitespace-separated token if it matches \d+[xw]
-        var parts = entry.split(/\s+/);
-        var uri, descriptor;
-
-        if (parts.length > 1 && /^\d+[xw]$/.test(parts[parts.length - 1])) {
-          descriptor = parts.pop();
-          uri = parts.join(' ');
+        var urlStart = pos;
+        while (pos < length && !isSrcsetSpace(value.charAt(pos))) pos++;
+        var urlEnd = pos;
+        var descriptors = '';
+        if (value.charAt(urlEnd - 1) === ',') {
+          while (value.charAt(urlEnd - 1) === ',') urlEnd--;
         } else {
-          uri = entry;
-          descriptor = null;
+          var descriptorsStart = pos;
+          var inParens = false;
+          for (; pos < length; pos++) {
+            var ch = value.charAt(pos);
+            if (ch === '(') inParens = true;
+            else if (ch === ')') inParens = false;
+            else if (ch === ',' && !inParens) break;
+          }
+          descriptors = trim(value.slice(descriptorsStart, pos));
+          pos++;
         }
-
-        if (result) result += ', ';
-        result += $sce.getTrustedMediaUrl(trim(uri));
-        if (descriptor) {
-          result += ' ' + descriptor;
-        }
+        candidates.push($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd)) + (descriptors ? ' ' + descriptors : ''));
       }
-      return result;
+      return candidates.join(', ');
+    }
+
+    function isSrcsetSpace(ch) {
+      return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\f' || ch === '\r';
     }
 
 
