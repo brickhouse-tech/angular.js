@@ -4794,7 +4794,7 @@ describe('input', function() {
     });
 
 
-    describe('URL_REGEXP', function() {
+    describe('isValidUrl', function() {
       // See valid URLs in RFC3987 (http://tools.ietf.org/html/rfc3987)
       // Note: We are being more lenient, because browsers are too.
       var urls = [
@@ -4902,8 +4902,8 @@ describe('input', function() {
         var url = item[0];
         var valid = item[1];
 
-        /* global URL_REGEXP: false */
-        expect(URL_REGEXP.test(url)).toBe(valid);
+        /* global isValidUrl: false */
+        expect(isValidUrl(url)).toBe(valid);
       });
     });
   });
