@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.8](https://github.com/brickhouse-tech/angular.js/compare/v1.10.7...v1.10.8) (2026-12-04)
+
+### Bug Fixes
+
+* **changelog:** pin GitHub URL formats; repo name with a dot broke link generation ([8b1fc0c](https://github.com/brickhouse-tech/angular.js/commit/8b1fc0c586c9cdd0354e74a47d20ecf97a2647fc))
+
 ## [1.10.7](https://github.com///compare/v1.10.6...v1.10.7) (2026-12-03)
 
 ## [1.10.6](https://github.com///compare/v1.10.5...v1.10.6) (2026-12-01)
