@@ -778,10 +778,9 @@ describe('jqLite', function() {
       });
     });
 
-    describe('camelCasing keys', function() {
-      // jQuery 2.x has different behavior; skip the tests.
-      if (isJQuery2x()) return;
-
+    // jQuery 2.x has different behavior; skip the tests. Jasmine rejects an empty describe, so
+    // the condition guards the declaration itself.
+    if (!isJQuery2x()) describe('camelCasing keys', function() {
       it('should camelCase the key in a setter', function() {
         var element = jqLite(a);
 
