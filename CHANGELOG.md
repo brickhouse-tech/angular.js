@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.14](https://github.com/brickhouse-tech/angular.js/compare/v1.10.13...v1.10.14) (2026-12-04)
+
+### Bug Fixes
+
+* **build:** pin mocha 11 for promises-aplus-tests and run npm test in CI ([ade2413](https://github.com/brickhouse-tech/angular.js/commit/ade24131f83fc84f715c503897241488c4597449)), references [#24](https://github.com/brickhouse-tech/angular.js/issues/24)
+
 ## [1.10.13](https://github.com/brickhouse-tech/angular.js/compare/v1.10.12...v1.10.13) (2026-12-04)
 
 ## [1.10.12](https://github.com/brickhouse-tech/angular.js/compare/v1.10.11...v1.10.12) (2026-12-04)
