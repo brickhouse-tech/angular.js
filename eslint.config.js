@@ -192,7 +192,6 @@ var browserLanguage = {
 var BROWSER_FILES = [
   'src/**/*.js',
   'test/**/*.js',
-  'benchmarks/**/*.js',
   'docs/app/src/**/*.js',
   'docs/app/test/**/*.js'
 ];
@@ -223,7 +222,6 @@ module.exports = [
       '*.min.js',
       '*.map',
       'tmp/**',
-      'benchpress-build/**',
 
       'docs/app/assets/js/angular-bootstrap/**',
       'docs/config/templates/**',
@@ -231,8 +229,7 @@ module.exports = [
       'src/angular.bind.js',
       'src/ngParseExt/ucd.js',
       'i18n/closure/**',
-      'vendor/**',
-      'scripts/*/*/node_modules/**'
+      'vendor/**'
     ]
   },
 
@@ -261,12 +258,6 @@ module.exports = [
   {
     files: TEST_NODE_FILES,
     languageOptions: nodeLanguage
-  },
-
-  // scripts/code.angularjs.org-firebase/.eslintrc.json
-  {
-    files: ['scripts/code.angularjs.org-firebase/**/*.js'],
-    languageOptions: {globals: globals.es2015}
   },
 
   // i18n/{e2e,spec,src,ucd}/.eslintrc.json (node) and i18n/ucd/spec
@@ -328,19 +319,6 @@ module.exports = [
     files: BROWSER_FILES,
     ignores: TEST_NODE_FILES,
     languageOptions: browserLanguage
-  },
-
-  // benchmarks/.eslintrc.json
-  {
-    files: ['benchmarks/**/*.js'],
-    languageOptions: {
-      globals: {
-        'benchmarkSteps': false,
-
-        // Benchmarks are not run in IE 9 so we're fine.
-        'console': false
-      }
-    }
   },
 
   // docs/app/src/.eslintrc.json
@@ -917,11 +895,6 @@ module.exports = [
   // Files that had an inline `/* eslint-env */`, which ESLint 9+ no longer
   // reads. The comments are removed and the env lives here instead. Listed
   // after the regions above so these options win.
-  {
-    // benchmarks/*/bp.conf.js: `/* eslint-env node */` on the browser config.
-    files: ['benchmarks/**/bp.conf.js'],
-    languageOptions: {sourceType: 'commonjs', globals: globals.node}
-  },
   {
     // `/* eslint-env worker */` on the root node config.
     files: ['docs/app/assets/js/search-worker.js'],
