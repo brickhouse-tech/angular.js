@@ -4,7 +4,7 @@ var angularFiles = require('./angularFiles');
 var sharedConfig = require('./karma-shared.conf');
 
 module.exports = function(config) {
-  sharedConfig(config, {testName: 'AngularJS: jqLite', logFile: 'karma-jqlite.log'});
+  sharedConfig(config);
 
   config.set({
     files: angularFiles.mergeFilesFor('karma'),
