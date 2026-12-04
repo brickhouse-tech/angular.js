@@ -139,6 +139,10 @@
   },
   "overrides": {
     "natives": "1.1.6",
-    "graceful-fs": "^4.2.3"
+    "graceful-fs": "^4.2.3",
+    "promises-aplus-tests": {
+      "mocha": "^12.0.3",
+      "underscore": "^1.13.8"
+    }
   }
 }
