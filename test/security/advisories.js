@@ -26,7 +26,7 @@ module.exports = [
     id: 'CVE-2026-11998',
     ghsa: 'GHSA-7x27-g8rg-x87w',
     severity: 'High',
-    summary: '$sceDelegate RegExp matcher with top-level alternation escapes ^...$ anchors (XSS)',
+    summary: '`$sceDelegate` RegExp matcher with a top-level alternation escapes its `^...$` anchors (XSS)',
     kind: 'exploit',
     config: ['$sceDelegateProvider', function($sceDelegateProvider) {
       $sceDelegateProvider.trustedResourceUrlList([/https:\/\/a\.com\/.*|https:\/\/b\.com\/.*/]);
@@ -44,7 +44,7 @@ module.exports = [
     id: 'CVE-2025-0716',
     ghsa: 'GHSA-j58c-ww9w-pwp5',
     severity: 'Low',
-    summary: 'SVG <image href> bypasses imgSrcSanitizationTrustedUrlList in $compile',
+    summary: 'SVG `<image href>` bypasses `imgSrcSanitizationTrustedUrlList` in `$compile`',
     kind: 'exploit',
     config: restrictImages,
     exploit: function(env) {
@@ -59,7 +59,7 @@ module.exports = [
     id: 'CVE-2025-2336',
     ghsa: 'GHSA-4p4w-6hg8-63wx',
     severity: 'Medium',
-    summary: 'SVG <image href|xlink:href> bypasses imgSrcSanitizationTrustedUrlList in $sanitize',
+    summary: 'SVG `<image href>` and `xlink:href` bypass `imgSrcSanitizationTrustedUrlList` in `$sanitize`',
     kind: 'exploit',
     config: restrictImages,
     exploit: function(env) {
@@ -75,7 +75,7 @@ module.exports = [
     id: 'CVE-2024-8372',
     ghsa: 'GHSA-m9gf-397r-hwpg',
     severity: 'Low',
-    summary: 'img[srcset] candidate smuggled through the descriptor slot bypasses image URL sanitization',
+    summary: '`img[srcset]` candidate smuggled after an invalid descriptor bypasses image URL sanitization',
     kind: 'exploit',
     config: restrictImages,
     exploit: function(env) {
@@ -90,7 +90,7 @@ module.exports = [
     id: 'CVE-2024-8373',
     ghsa: 'GHSA-mqm9-c95h-x2p6',
     severity: 'Low',
-    summary: '<source srcset> is not sanitized',
+    summary: '`<source srcset>` is not sanitized',
     kind: 'exploit',
     config: restrictImages,
     exploit: function(env) {
@@ -104,7 +104,7 @@ module.exports = [
     id: 'CVE-2024-21490',
     ghsa: 'GHSA-4w4v-5hc9-xrr2',
     severity: 'High',
-    summary: 'ReDoS in ng-srcset parsing',
+    summary: 'ReDoS in `ng-srcset` parsing',
     kind: 'redos',
     measure: function(env, n) {
       var value = 'a' + ' '.repeat(n) + 'b';
@@ -120,7 +120,7 @@ module.exports = [
     id: 'CVE-2023-26116',
     ghsa: 'GHSA-2vrf-hf26-jrp5',
     severity: 'Medium',
-    summary: 'ReDoS in angular.copy() of a RegExp',
+    summary: 'ReDoS in `angular.copy()` of a RegExp',
     kind: 'redos',
     measure: function(env, n) {
       var re = /x/;
@@ -132,7 +132,7 @@ module.exports = [
     id: 'CVE-2023-26117',
     ghsa: 'GHSA-2qqx-w9hr-q5gx',
     severity: 'Medium',
-    summary: 'ReDoS in $resource trailing-slash stripping',
+    summary: 'ReDoS in `$resource` trailing-slash stripping',
     kind: 'redos',
     measure: function(env, n) {
       var Resource = env.get('$resource')('http://x/a' + '/'.repeat(n) + 'a\\');
@@ -143,7 +143,7 @@ module.exports = [
     id: 'CVE-2023-26118',
     ghsa: 'GHSA-qwqh-hm9m-p5hr',
     severity: 'Medium',
-    summary: 'ReDoS in <input type="url"> validation',
+    summary: 'ReDoS in `<input type="url">` validation',
     kind: 'redos',
     measure: function(env, n) {
       var scope = env.get('$rootScope').$new();
@@ -157,7 +157,7 @@ module.exports = [
     id: 'CVE-2022-25844',
     ghsa: 'GHSA-m2h2-264f-f486',
     severity: 'Medium',
-    summary: 'ReDoS in the currency filter through a locale posPre',
+    summary: 'ReDoS in the `currency` filter through a locale `posPre`',
     kind: 'redos',
     measure: function(env, n) {
       env.get('$locale').NUMBER_FORMATS.PATTERNS[1].posPre = ' '.repeat(n) + 'x';
@@ -169,7 +169,7 @@ module.exports = [
     id: 'CVE-2025-4690',
     ghsa: 'GHSA-hfff-63hg-f47j',
     severity: 'Medium',
-    summary: 'ReDoS in the ngSanitize linky filter',
+    summary: 'ReDoS in the ngSanitize `linky` filter',
     kind: 'redos',
     measure: function(env, n) {
       var linky = env.get('$filter')('linky');
@@ -181,7 +181,7 @@ module.exports = [
     id: 'CVE-2022-25869',
     ghsa: 'GHSA-prc3-vjfx-vhm9',
     severity: 'Medium',
-    summary: '<textarea> interpolation re-evaluated after IE bfcache restore (IE only)',
+    summary: '`<textarea>` interpolation re-evaluated after an IE bfcache restore',
     kind: 'mitigation',
     note: 'Reproduces only in Internet Explorer. Mitigated by not interpolating text inside <textarea>, which this suite checks.',
     exploit: function(env) {

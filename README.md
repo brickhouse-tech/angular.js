@@ -3,9 +3,12 @@
 [![npm version](https://img.shields.io/npm/v/@brickhouse-tech/angular-lts?logo=npm)](https://www.npmjs.com/package/@brickhouse-tech/angular-lts)
 [![npm downloads](https://img.shields.io/npm/dm/@brickhouse-tech/angular-lts)](https://www.npmjs.com/package/@brickhouse-tech/angular-lts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CVEs Patched](https://img.shields.io/badge/CVEs%20Patched-12-green)](https://github.com/brickhouse-tech/angular.js/blob/master/SECURITY.md)
+[![ci](https://github.com/brickhouse-tech/angular.js/actions/workflows/ci.yml/badge.svg)](https://github.com/brickhouse-tech/angular.js/actions/workflows/ci.yml)
 
-> **Production-ready security patches for AngularJS 1.x** — All 12 known CVEs patched. Zero code changes required. Open source alternative to $15K–$50K/year commercial support.
+> **Security patches for AngularJS 1.x.** Fixes for all 12 published advisories against angular@1.8.3, each one proven by a proof-of-concept test that runs in CI. Zero code changes required. Open source alternative to $15K–$50K/year commercial support.
+
+> [!WARNING]
+> **Security notice (December 2026).** Versions up to and including **1.10.7** claimed fixes for six advisories that were not actually fixed: CVE-2022-25844, CVE-2023-26116, CVE-2023-26117, CVE-2023-26118 and CVE-2025-2336, plus CVE-2025-4690, which this README did not list at all. Our CI checked that a comment marking each fix was present in the build, not that the exploit stopped working. **1.10.8 fixes all six.** CI now runs a proof of concept for every advisory against the built package, and against upstream AngularJS 1.8.3 to prove each test still detects the bug, and the table below is generated from those tests. Please upgrade to 1.10.8 or later. Thanks to Jason Frey ([@Fryguy](https://github.com/Fryguy)) for the report. Details are in the [security advisories](https://github.com/brickhouse-tech/angular.js/security/advisories).
 
 **[Try the Live Demo →](https://brickhouse-tech.github.io/angular-lts-demo/)**
 
@@ -18,7 +21,7 @@ AngularJS reached **End-of-Life in January 2022**. Google stopped all maintenanc
 Yet the framework still has:
 - **~2 million monthly downloads** on npm
 - Thousands of production applications in Fortune 500 companies
-- **11 unpatched security vulnerabilities** (2 HIGH, 9 MEDIUM severity)
+- **12 published security advisories** against the final release, 1.8.3 (2 High, 7 Medium, 3 Low)
 - No official migration path that doesn't require a complete rewrite
 
 Most enterprises face three bad options:
@@ -32,11 +35,11 @@ Most enterprises face three bad options:
 
 **@brickhouse-tech/angular-lts** is a community-maintained fork that patches all known security vulnerabilities in AngularJS 1.x.
 
-✅ **All 12 CVEs patched** — 3 HIGH, 9 MEDIUM severity vulnerabilities fixed  
+✅ **All 12 published advisories fixed** — each verified by a proof-of-concept test in CI  
 ✅ **Drop-in replacement** — Same API, same behavior, zero code changes  
 ✅ **MIT licensed** — Free and open source, forever  
 ✅ **Actively maintained** — CI/CD, npm provenance, GitHub security advisories  
-✅ **Production-ready** — Latest version **1.10.2** on npm
+✅ **Current** — **1.10.8** or later contains every fix below
 
 **One command. Zero refactoring. Full security compliance.**
 
@@ -44,22 +47,28 @@ Most enterprises face three bad options:
 
 ## Security Vulnerabilities Patched
 
-| # | Vulnerability ID | Severity | CVSS | Vulnerability Type | Status |
-|---|-----------------|----------|------|-------------------|--------|
-| 1 | [SNYK-JS-ANGULAR-9919773](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-9919773) | Medium | 5.3 | Incomplete Filtering (SVG href) | ✅ Fixed in 1.8.4+ |
-| 2 | [SNYK-JS-ANGULAR-7924843](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-7924843) | Medium | 5.3 | srcset bypass | ✅ Fixed in 1.8.4+ |
-| 3 | [SNYK-JS-ANGULAR-7924842](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-7924842) | Medium | 5.3 | srcset source spoofing | ✅ Fixed in 1.8.4+ |
-| 4 | [SNYK-JS-ANGULAR-6091113](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-6091113) | **High** | 7.5 | ReDoS ng-srcset | ✅ Fixed in 1.8.4+ |
-| 5 | [SNYK-JS-ANGULAR-3373044](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-3373044) | Medium | 5.3 | ReDoS angular.copy() | ✅ Fixed in 1.8.4+ |
-| 6 | [SNYK-JS-ANGULAR-3373046](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-3373046) | Medium | 5.3 | ReDoS input[type=url] | ✅ Fixed in 1.8.4+ |
-| 7 | [SNYK-JS-ANGULAR-3373045](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-3373045) | Medium | 5.3 | ReDoS $resource | ✅ Fixed in 1.8.4+ |
-| 8 | [SNYK-JS-ANGULAR-2949781](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-2949781) | Medium | 6.1 | XSS textarea (IE) | ✅ Fixed in 1.8.4+ |
-| 9 | [SNYK-JS-ANGULAR-2772735](https://security.snyk.io/vuln/SNYK-JS-ANGULAR-2772735) | Medium | 5.3 | ReDoS DATE_FORMATS | ✅ Fixed in 1.8.4+ |
-| 10 | [CVE-2022-25869](https://nvd.nist.gov/vuln/detail/CVE-2022-25869) | Medium | 6.1 | $sanitize bypass style (IE/Edge) | ✅ Fixed in 1.8.4+ |
-| 11 | [CVE-2022-25844](https://nvd.nist.gov/vuln/detail/CVE-2022-25844) / [CVE-2020-7676](https://nvd.nist.gov/vuln/detail/CVE-2020-7676) / [CVE-2020-7212](https://nvd.nist.gov/vuln/detail/CVE-2020-7212) | High+Medium | 7.5 | ReDoS + XSS + Proto Pollution | ✅ Fixed in 1.8.4+ |
-| 12 | [CVE-2026-11998](https://nvd.nist.gov/vuln/detail/CVE-2026-11998) | **High** | 7.6 | SCE resource URL policy bypass (XSS) | ✅ Fixed in 1.10.3+ |
+<!-- security-table:start (generated by test/security/run.js --readme=write) -->
+| # | Advisory | Severity | Issue | Status |
+|---|----------|----------|-------|--------|
+| 1 | [CVE-2026-11998](https://github.com/advisories/GHSA-7x27-g8rg-x87w) | High | `$sceDelegate` RegExp matcher with a top-level alternation escapes its `^...$` anchors (XSS) | Fixed |
+| 2 | [CVE-2025-0716](https://github.com/advisories/GHSA-j58c-ww9w-pwp5) | Low | SVG `<image href>` bypasses `imgSrcSanitizationTrustedUrlList` in `$compile` | Fixed |
+| 3 | [CVE-2025-2336](https://github.com/advisories/GHSA-4p4w-6hg8-63wx) | Medium | SVG `<image href>` and `xlink:href` bypass `imgSrcSanitizationTrustedUrlList` in `$sanitize` | Fixed |
+| 4 | [CVE-2024-8372](https://github.com/advisories/GHSA-m9gf-397r-hwpg) | Low | `img[srcset]` candidate smuggled after an invalid descriptor bypasses image URL sanitization | Fixed |
+| 5 | [CVE-2024-8373](https://github.com/advisories/GHSA-mqm9-c95h-x2p6) | Low | `<source srcset>` is not sanitized | Fixed |
+| 6 | [CVE-2024-21490](https://github.com/advisories/GHSA-4w4v-5hc9-xrr2) | High | ReDoS in `ng-srcset` parsing | Fixed |
+| 7 | [CVE-2023-26116](https://github.com/advisories/GHSA-2vrf-hf26-jrp5) | Medium | ReDoS in `angular.copy()` of a RegExp | Fixed |
+| 8 | [CVE-2023-26117](https://github.com/advisories/GHSA-2qqx-w9hr-q5gx) | Medium | ReDoS in `$resource` trailing-slash stripping | Fixed |
+| 9 | [CVE-2023-26118](https://github.com/advisories/GHSA-qwqh-hm9m-p5hr) | Medium | ReDoS in `<input type="url">` validation | Fixed |
+| 10 | [CVE-2022-25844](https://github.com/advisories/GHSA-m2h2-264f-f486) | Medium | ReDoS in the `currency` filter through a locale `posPre` | Fixed |
+| 11 | [CVE-2025-4690](https://github.com/advisories/GHSA-hfff-63hg-f47j) | Medium | ReDoS in the ngSanitize `linky` filter | Fixed |
+| 12 | [CVE-2022-25869](https://github.com/advisories/GHSA-prc3-vjfx-vhm9) | Medium | `<textarea>` interpolation re-evaluated after an IE bfcache restore | Mitigated (IE only, see note) |
+<!-- security-table:end -->
 
-**All patches tested and verified.** Full details in [SECURITY.md](SECURITY.md).
+**How this is verified.** [`test/security/advisories.js`](test/security/advisories.js) holds a proof of concept for every advisory. CI runs each one against the built package and fails if any reproduces. It also runs them against upstream angular@1.8.3 and fails if any does *not* reproduce, so a test that silently stops detecting its bug cannot pass. ReDoS checks time each input at two sizes and fail on quadratic growth. The table above is generated from the same file, and CI fails if it drifts. Run it yourself with `npm run build && npm run test:security`.
+
+**CVE-2022-25869 note.** This bug only reproduces in Internet Explorer, so it cannot be exploited in CI. It is mitigated by not interpolating `{{ }}` inside `<textarea>`, which the suite checks. Templates that relied on interpolating textarea content should bind with `ng-model` instead.
+
+Report a vulnerability privately through [GitHub Security Advisories](https://github.com/brickhouse-tech/angular.js/security/advisories/new). See [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -81,14 +90,14 @@ Your `package.json` should now show:
 ```json
 {
   "dependencies": {
-    "@brickhouse-tech/angular-lts": "^1.10.2"
+    "@brickhouse-tech/angular-lts": "^1.10.8"
   }
 }
 ```
 
 If you're using a CDN, point to:
 ```html
-<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.2/angular.min.js"></script>
+<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.8/angular.min.js"></script>
 ```
 
 ---
@@ -100,7 +109,7 @@ HeroDevs offers commercial Extended Support for AngularJS (NES). It's a solid op
 | Feature | @brickhouse-tech/angular-lts | HeroDevs NES |
 |---------|------------------------------|--------------|
 | **Price** | **Free (MIT)** | **$15,000–$50,000+/year** |
-| **Security patches** | ✅ All 12 CVEs patched | ✅ All known CVEs patched |
+| **Security patches** | ✅ All 12 published advisories, tested in CI | ✅ All known CVEs patched |
 | **Drop-in replacement** | ✅ Zero code changes | ✅ Zero code changes |
 | **Open source** | ✅ MIT license, public repo | ❌ Proprietary, closed source |
 | **npm package** | ✅ Public npm | ✅ Private npm registry |
@@ -140,7 +149,7 @@ Every contribution helps keep this project alive for the thousands of teams stil
 ## Technical Details
 
 - **Upstream:** Based on `angular@1.8.3` (final official release)
-- **Current version:** `1.10.2` (includes all security patches)
+- **Current version:** `1.10.8` or later (contains every fix in the table above)
 - **Testing:** CI via GitHub Actions, tested on Node 20+
 - **Publishing:** OIDC npm publishing with provenance attestation
 - **License:** MIT (same as original AngularJS)
