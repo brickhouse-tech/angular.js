@@ -47,6 +47,9 @@ jobs:
       - name: Security advisories (PoC per advisory vs build and upstream 1.8.3)
         run: npm run test:security
 
+      - name: Promises/A+ compliance ($q)
+        run: npm test
+
   # Aggregate gate — single stable required check `gate` (see brickhouse-tech/github-ops).
   gate:
     name: gate
