@@ -189,6 +189,17 @@ var angularFiles = {
     'src/angular.bind.js'
   ],
 
+  'karmaModules': [
+    'build/angular.js',
+    'build/angular-mocks.js',
+    'test/modules/no_bootstrap.js',
+    'test/helpers/matchers.js',
+    'test/helpers/privateMocks.js',
+    'test/helpers/support.js',
+    'test/helpers/testabilityPatch.js',
+    'build/test-bundles/angular-*.js'
+  ],
+
   'karmaModules-ngAnimate': [
     'build/angular.js',
     'build/angular-mocks.js',
@@ -269,6 +280,13 @@ var angularFiles = {
     'src/angular-bootstrap.js',
     'test/jquery_remove.js',
     'src/angular.bind.js'
+  ],
+
+  'karmaDocs': [
+    'build/angular.js',
+    'build/angular-mocks.js',
+    'docs/app/src/**/*.js',
+    'docs/app/test/**/*Spec.js'
   ]
 };
 
