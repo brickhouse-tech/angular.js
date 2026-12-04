@@ -124,10 +124,51 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  # i18n generator specs. On pull requests they run only when the diff touches
+  # the generator, its output, or package.json (the spec runner is a devDep);
+  # the job still succeeds when skipped so `gate` stays green.
+  i18n:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for i18n changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif grep -qE '^(i18n/|src/ngLocale/|src/ngParseExt/ucd\.js$|package(-lock)?\.json$)' < <(git diff --name-only "$BASE_SHA" HEAD); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No i18n changes; skipping specs."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: npm install
+
+      - name: i18n specs
+        if: steps.changes.outputs.run == 'true'
+        run: npm run test-i18n && npm run test-i18n-ucd
+
   # Aggregate gate — single stable required check `gate` (see brickhouse-tech/github-ops).
   gate:
     name: gate
-    needs: [build-and-test, lint, e2e]
+    needs: [build-and-test, lint, e2e, i18n]
     runs-on: ubuntu-latest
     if: always()
     steps:
