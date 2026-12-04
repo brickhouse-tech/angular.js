@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.10](https://github.com/brickhouse-tech/angular.js/compare/v1.10.9...v1.10.10) (2026-12-04)
+
+### Bug Fixes
+
+* **$compile:** parse srcset the way browsers do (CVE-2024-8372, CVE-2024-21490) ([5477b51](https://github.com/brickhouse-tech/angular.js/commit/5477b519fef03832862870f1f9627379a1bebb65))
+* **$sanitize:** apply the image allowlist to SVG <image> href (CVE-2025-2336) ([f6f474d](https://github.com/brickhouse-tech/angular.js/commit/f6f474d6d19ce20b4542c34fe30bb0cc5ba544cb))
+* **copy:** read RegExp flags without a quadratic regex (CVE-2023-26116) ([b3f660f](https://github.com/brickhouse-tech/angular.js/commit/b3f660fc9e335395b852aad31a82322877fc1a3e))
+* **currency:** remove an empty currency symbol without a regex (CVE-2022-25844) ([d7fbc3f](https://github.com/brickhouse-tech/angular.js/commit/d7fbc3f082bfa00238ee7b6b1d5c0813c323a580))
+* **input:** restore url validation and make it linear (CVE-2023-26118) ([e47f9bb](https://github.com/brickhouse-tech/angular.js/commit/e47f9bba30f6771aac6fd0a245610ec068a62428))
+* **linky:** find links in linear time (CVE-2025-4690) ([c7de9b3](https://github.com/brickhouse-tech/angular.js/commit/c7de9b3940dc84e3b92ae416386d566fd1bcb941))
+* **ngResource:** strip trailing slashes with a loop (CVE-2023-26117) ([3d07bbf](https://github.com/brickhouse-tech/angular.js/commit/3d07bbf3620048f1ea6a24d4ac320a6bf2a8eb1f))
+
 ## [1.10.9](https://github.com/brickhouse-tech/angular.js/compare/v1.10.8...v1.10.9) (2026-12-04)
 
 ## [1.10.8](https://github.com/brickhouse-tech/angular.js/compare/v1.10.7...v1.10.8) (2026-12-04)
