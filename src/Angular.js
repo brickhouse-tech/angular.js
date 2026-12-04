@@ -1007,7 +1007,9 @@ function copy(source, destination, maxDepth) {
         return new source.constructor(source.valueOf());
 
       case '[object RegExp]':
-        var re = new RegExp(source.source, source.toString().match(/[^/]*$/)[0]);
+        // Flags follow the last `/`. Scanning with lastIndexOf stays linear (CVE-2023-26116).
+        var reString = source.toString();
+        var re = new RegExp(source.source, reString.slice(reString.lastIndexOf('/') + 1));
         re.lastIndex = source.lastIndex;
         return re;
 
