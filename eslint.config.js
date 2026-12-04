@@ -304,14 +304,11 @@ module.exports = [
     }
   },
 
-  // test/e2e/tests/.eslintrc.json (node + jasmine + protractor)
+  // test/e2e/tests: Playwright specs (node), with browser globals for the
+  // callbacks passed to page.evaluate / page.waitForFunction.
   {
     files: ['test/e2e/tests/**/*.js'],
-    languageOptions: {
-      globals: Object.assign({}, globals.jasmine, globals.protractor, {
-        'loadFixture': false
-      })
-    }
+    languageOptions: {globals: globals.browser}
   },
 
   // .eslintrc-browser.json regions
