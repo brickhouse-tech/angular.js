@@ -77,6 +77,14 @@ function $$SanitizeUriProvider() {
       if (normalizedVal !== '' && !normalizedVal.match(regex)) {
         return 'unsafe:' + normalizedVal;
       }
+      // Also check the untrimmed URL, which is what the browser loads. String#trim strips characters
+      // such as U+00A0 that the URL parser keeps, so '\u00A0https://allowed/' passes the trimmed check
+      // yet resolves to a relative URL outside the allowlist. The trimmed check above stays because
+      // some parsers strip U+3000 when markup is re-parsed (mXSS).
+      var loadedVal = urlResolve(uri).href;
+      if (loadedVal !== '' && !loadedVal.match(regex)) {
+        return 'unsafe:' + loadedVal;
+      }
       return uri;
     };
   };

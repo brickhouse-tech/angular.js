@@ -5,7 +5,7 @@
 | Package | Version | Supported |
 | ------- | ------- | --------- |
 | `@brickhouse-tech/angular-lts` | latest 1.10.x | Yes |
-| `@brickhouse-tech/angular-lts` | 1.10.9 and earlier | No. Several advertised fixes were ineffective; upgrade to 1.10.10 or later. |
+| `@brickhouse-tech/angular-lts` | 1.10.11 and earlier | No. Several advertised fixes were ineffective, and 1.10.10–1.10.11 have a srcset bypass; upgrade to 1.10.12 or later. |
 | `angular` (upstream) | all | No. Google ended AngularJS support in January 2022. |
 
 ## Reporting a vulnerability
