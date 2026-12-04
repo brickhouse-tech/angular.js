@@ -39,7 +39,6 @@ module.exports = function(grunt) {
   // compute version related info for this build
   var NG_VERSION = versionInfo.currentVersion;
   NG_VERSION.cdn = versionInfo.cdnVersion;
-  var dist = 'angular-' + NG_VERSION.full;
 
   if (versionInfo.cdnVersion == null) {
     throw new Error('Unable to read CDN version, are you offline or has the CDN not been properly pushed?\n' +
@@ -323,17 +322,6 @@ module.exports = function(grunt) {
     },
 
 
-    compress: {
-      build: {
-        options: {archive: 'build/' + dist + '.zip', mode: 'zip'},
-        src: ['**'],
-        cwd: 'build',
-        expand: true,
-        dot: true,
-        dest: dist + '/'
-      }
-    },
-
     shell: {
       'install-node-dependencies': {
         command: 'npm install'
@@ -392,11 +380,6 @@ module.exports = function(grunt) {
     'build:promises-aplus-adapter',
     'shell:promises-aplus-tests'
   ]);
-  grunt.registerTask('minify', [
-    'clean',
-    'build',
-    'minall'
-  ]);
   grunt.registerTask('webserver', ['connect:devserver']);
   grunt.registerTask('package', [
     'validate-angular-files',
@@ -406,8 +389,7 @@ module.exports = function(grunt) {
     'collect-errors',
     'write',
     'docs',
-    'copy:i18n',
-    'compress:build'
+    'copy:i18n'
   ]);
   grunt.registerTask('ci-checks', [
     'ddescribe-iit',
