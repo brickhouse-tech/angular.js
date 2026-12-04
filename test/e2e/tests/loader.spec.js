@@ -1,11 +1,14 @@
 'use strict';
 
-describe('angular-loader', function() {
-  beforeEach(function() {
-    loadFixture('loader');
+var {test, expect} = require('@playwright/test');
+var {loadFixture} = require('./helpers');
+
+test.describe('angular-loader', function() {
+  test.beforeEach(async function({page}) {
+    await loadFixture(page, 'loader');
   });
 
-  it('should not be broken by loading the modules before core', function() {
-    expect(element(by.binding('text')).getText()).toBe('Hello, world!');
+  test('should not be broken by loading the modules before core', async function({page}) {
+    await expect(page.locator('p')).toHaveText('Hello, world!');
   });
 });
