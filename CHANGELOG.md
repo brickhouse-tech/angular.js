@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.12](https://github.com/brickhouse-tech/angular.js/compare/v1.10.11...v1.10.12) (2026-12-04)
+
+### Bug Fixes
+
+* **$compile:** stop a blocked srcset URL from splitting off a new candidate ([04fb8a3](https://github.com/brickhouse-tech/angular.js/commit/04fb8a3c2c9a9bd92e86113e833bd9b3245bd51c))
+
 ## [1.10.11](https://github.com/brickhouse-tech/angular.js/compare/v1.10.10...v1.10.11) (2026-12-04)
 
 ## [1.10.10](https://github.com/brickhouse-tech/angular.js/compare/v1.10.9...v1.10.10) (2026-12-04)
