@@ -8,7 +8,7 @@
 > **Security patches for AngularJS 1.x.** Fixes for all 12 published advisories against angular@1.8.3, each one proven by a proof-of-concept test that runs in CI. Zero code changes required. Open source alternative to $15K–$50K/year commercial support.
 
 > [!WARNING]
-> **Security notice (December 2026).** Versions up to and including **1.10.7** claimed fixes for six advisories that were not actually fixed: CVE-2022-25844, CVE-2023-26116, CVE-2023-26117, CVE-2023-26118 and CVE-2025-2336, plus CVE-2025-4690, which this README did not list at all. Our CI checked that a comment marking each fix was present in the build, not that the exploit stopped working. **1.10.8 fixes all six.** CI now runs a proof of concept for every advisory against the built package, and against upstream AngularJS 1.8.3 to prove each test still detects the bug, and the table below is generated from those tests. Please upgrade to 1.10.8 or later. Thanks to Jason Frey ([@Fryguy](https://github.com/Fryguy)) for the report. Details are in the [security advisories](https://github.com/brickhouse-tech/angular.js/security/advisories).
+> **Security notice (December 2026).** Versions up to and including **1.10.9** claimed fixes for six advisories that were not actually fixed: CVE-2022-25844, CVE-2023-26116, CVE-2023-26117, CVE-2023-26118 and CVE-2025-2336, plus CVE-2025-4690, which this README did not list at all. Our CI checked that a comment marking each fix was present in the build, not that the exploit stopped working. **1.10.10 fixes all six.** (1.10.8 and 1.10.9 only changed the changelog.) CI now runs a proof of concept for every advisory against the built package, and against upstream AngularJS 1.8.3 to prove each test still detects the bug, and the table below is generated from those tests. Please upgrade to 1.10.10 or later. Thanks to Jason Frey ([@Fryguy](https://github.com/Fryguy)) for the report. Details are in the [security advisories](https://github.com/brickhouse-tech/angular.js/security/advisories).
 
 **[Try the Live Demo →](https://brickhouse-tech.github.io/angular-lts-demo/)**
 
@@ -39,7 +39,7 @@ Most enterprises face three bad options:
 ✅ **Drop-in replacement** — Same API, same behavior, zero code changes  
 ✅ **MIT licensed** — Free and open source, forever  
 ✅ **Actively maintained** — CI/CD, npm provenance, GitHub security advisories  
-✅ **Current** — **1.10.8** or later contains every fix below
+✅ **Current** — **1.10.10** or later contains every fix below
 
 **One command. Zero refactoring. Full security compliance.**
 
@@ -90,14 +90,14 @@ Your `package.json` should now show:
 ```json
 {
   "dependencies": {
-    "@brickhouse-tech/angular-lts": "^1.10.8"
+    "@brickhouse-tech/angular-lts": "^1.10.10"
   }
 }
 ```
 
 If you're using a CDN, point to:
 ```html
-<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.8/angular.min.js"></script>
+<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.10/angular.min.js"></script>
 ```
 
 ---
@@ -149,7 +149,7 @@ Every contribution helps keep this project alive for the thousands of teams stil
 ## Technical Details
 
 - **Upstream:** Based on `angular@1.8.3` (final official release)
-- **Current version:** `1.10.8` or later (contains every fix in the table above)
+- **Current version:** `1.10.10` or later (contains every fix in the table above)
 - **Testing:** CI via GitHub Actions, tested on Node 20+
 - **Publishing:** OIDC npm publishing with provenance attestation
 - **License:** MIT (same as original AngularJS)
