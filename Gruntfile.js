@@ -35,7 +35,6 @@ module.exports = function(grunt) {
 
   // load additional grunt tasks
   grunt.loadTasks('lib/grunt');
-  grunt.loadNpmTasks('angular-benchpress');
 
   // compute version related info for this build
   var NG_VERSION = versionInfo.currentVersion;
@@ -50,13 +49,6 @@ module.exports = function(grunt) {
   //config
   grunt.initConfig({
     NG_VERSION: NG_VERSION,
-    bp_build: {
-      options: {
-        buildPath: 'build/benchmarks',
-        benchmarksPath: 'benchmarks'
-      }
-    },
-
     connect: {
       devserver: {
         options: {
@@ -140,7 +132,6 @@ module.exports = function(grunt) {
       all: {
         src: [
           '*.js',
-          'benchmarks/**/*.js',
           'docs/**/*.js',
           'lib/**/*.js',
           'src/**/*.js',

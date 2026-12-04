@@ -1,5 +1,4 @@
 /build/
-/benchpress-build/
 .DS_Store
 gen_docs.disable
 test.disable
