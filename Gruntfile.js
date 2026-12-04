@@ -127,24 +127,6 @@ module.exports = function(grunt) {
       tmp: ['tmp']
     },
 
-    eslint: {
-      all: {
-        src: [
-          '*.js',
-          'docs/**/*.js',
-          'lib/**/*.js',
-          'src/**/*.js',
-          'test/**/*.js',
-          'i18n/**/*.js',
-          '!docs/app/assets/js/angular-bootstrap/**',
-          '!docs/config/templates/**',
-          '!src/angular.bind.js',
-          '!i18n/closure/**',
-          '!src/ngParseExt/ucd.js'
-        ]
-      }
-    },
-
     build: {
       angular: {
         dest: 'build/angular.js',
@@ -345,7 +327,6 @@ module.exports = function(grunt) {
 
   //alias tasks
   grunt.registerTask('test', 'Run unit, docs and e2e tests with Karma', [
-    'eslint',
     'package',
     'test:unit',
     'test:promises-aplus',
@@ -393,8 +374,7 @@ module.exports = function(grunt) {
   ]);
   grunt.registerTask('ci-checks', [
     'ddescribe-iit',
-    'merge-conflict',
-    'eslint'
+    'merge-conflict'
   ]);
   grunt.registerTask('default', ['package']);
 };

@@ -210,7 +210,7 @@ describe('filters', function() {
 
 
     it('should do basic filter', function() {
-      /* eslint-disable no-floating-decimal */
+      /* eslint-disable @stylistic/no-floating-decimal */
       expect(number(0, 0)).toEqual('0');
       expect(number(-999)).toEqual('-999');
       expect(number(123)).toEqual('123');
