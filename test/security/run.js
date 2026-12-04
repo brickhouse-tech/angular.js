@@ -17,13 +17,17 @@ var advisories = require('./advisories');
 var ROOT = path.resolve(__dirname, '../..');
 var args = process.argv.slice(2);
 var upstream = args.indexOf('--upstream') !== -1;
+var minified = args.indexOf('--min') !== -1;
 var readmeArg = args.filter(function(a) { return a.indexOf('--readme=') === 0; })[0];
 
 var FILES = upstream ?
   ['angular-upstream/angular.js', 'angular-sanitize-upstream/angular-sanitize.js', 'angular-resource-upstream/angular-resource.js']
     .map(function(f) { return path.join(ROOT, 'node_modules', f); }) :
-  ['angular.js', 'angular-sanitize.js', 'angular-resource.js']
-    .map(function(f) { return path.join(ROOT, 'build', f); });
+  minified ?
+    ['angular.min.js', 'angular-sanitize.min.js', 'angular-resource.min.js']
+      .map(function(f) { return path.join(ROOT, f); }) :
+    ['angular.js', 'angular-sanitize.js', 'angular-resource.js']
+      .map(function(f) { return path.join(ROOT, 'build', f); });
 
 var SOURCES = readmeArg ? [] : FILES.map(function(f) { return fs.readFileSync(f, 'utf8'); });
 
@@ -35,17 +39,17 @@ function boot(config) {
     .config(['$provide', function($provide) { $provide.value('$httpBackend', function() {}); }])
     .config(config || function() {});
   var injector = angular.injector(['ng', 'securityTest']);
-  return {angular: angular, get: injector.get.bind(injector)};
+  return {angular: angular, window: dom.window, get: injector.get.bind(injector)};
 }
 
 function elapsedMs(fn) {
-  var best = Infinity;
-  for (var i = 0; i < 3; i++) {
+  var times = [];
+  for (var i = 0; i < 5; i++) {
     var start = process.hrtime.bigint();
     fn();
-    best = Math.min(best, Number(process.hrtime.bigint() - start) / 1e6);
+    times.push(Number(process.hrtime.bigint() - start) / 1e6);
   }
-  return best;
+  return times.sort(function(a, b) { return a - b; })[2];
 }
 
 var REDOS_SIZES = [8000, 32000];

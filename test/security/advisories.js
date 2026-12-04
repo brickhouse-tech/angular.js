@@ -21,6 +21,67 @@ function compiledAttr(env, html, scopeValues, selector, attr) {
   return node.getAttribute(attr);
 }
 
+function isSrcsetSpace(c) { return c === ' ' || c === '\t' || c === '\n' || c === '\f' || c === '\r'; }
+
+// The candidate URLs a browser reads from a srcset value (HTML spec "parse a srcset attribute").
+function browserSrcsetUrls(input) {
+  var urls = [], pos = 0, n = input.length;
+  for (;;) {
+    while (pos < n && (isSrcsetSpace(input[pos]) || input[pos] === ',')) pos++;
+    if (pos >= n) return urls;
+    var start = pos;
+    while (pos < n && !isSrcsetSpace(input[pos])) pos++;
+    var url = input.slice(start, pos);
+    if (url[url.length - 1] === ',') {
+      url = url.replace(/,+$/, '');
+    } else {
+      var inParens = false;
+      for (; pos < n; pos++) {
+        if (input[pos] === '(') inParens = true;
+        else if (input[pos] === ')') inParens = false;
+        else if (input[pos] === ',' && !inParens) { pos++; break; }
+      }
+    }
+    urls.push(url);
+  }
+}
+
+// Every srcset URL the browser would load must be blocked (unsafe:) or resolve inside the allowlist.
+function srcsetLeak(env, output) {
+  return browserSrcsetUrls(output || '').filter(function(url) {
+    if (url.indexOf('unsafe:') === 0) return false;
+    var resolved;
+    try { resolved = new env.window.URL(url, 'http://localhost/').href; } catch (e) { return false; }
+    return !/^https:\/\/good\.com\//.test(resolved);
+  })[0];
+}
+
+var SRCSET_TOKENS = [' ', ',', 'x', '(', ')', '\t', '\u000b', ' ', '\u0001', '1x', '[', '#', '?',
+  'https://evil.com/e', 'https://good.com/g', 'unsafe:'];
+
+function srcsetFuzzLeak(env) {
+  // Park-Miller generator: the products stay below 2^53, so every step is exact.
+  var seed = 1;
+  function random(k) { seed = (seed * 48271) % 2147483647; return seed % k; }
+  var scope = env.get('$rootScope').$new();
+  var element = env.get('$compile')('<img ng-srcset="{{u}}">')(scope);
+  var fixed = ['x,  ' + EVIL, 'x,\u000b ' + EVIL, 'x,\u0001 ' + EVIL, 'http://[,  ' + EVIL,
+    'https://good.com/a.png x,' + EVIL];
+  for (var i = 0; i < fixed.length + 4000; i++) {
+    var input = fixed[i];
+    if (input === undefined) {
+      input = '';
+      for (var j = 1 + random(10); j > 0; j--) input += SRCSET_TOKENS[random(SRCSET_TOKENS.length)];
+    }
+    scope.u = input;
+    scope.$digest();
+    var output = element[0].getAttribute('srcset');
+    var leaked = srcsetLeak(env, output);
+    if (leaked !== undefined) return JSON.stringify(input) + ' -> ' + JSON.stringify(output) + ' loads ' + JSON.stringify(leaked);
+  }
+  return null;
+}
+
 module.exports = [
   {
     id: 'CVE-2026-11998',
@@ -75,7 +136,7 @@ module.exports = [
     id: 'CVE-2024-8372',
     ghsa: 'GHSA-m9gf-397r-hwpg',
     severity: 'Low',
-    summary: '`img[srcset]` candidate smuggled after an invalid descriptor bypasses image URL sanitization',
+    summary: '`img[srcset]` candidate smuggled past image URL sanitization (checked by fuzzing against the HTML srcset parser)',
     kind: 'exploit',
     config: restrictImages,
     exploit: function(env) {
@@ -83,7 +144,8 @@ module.exports = [
       var values = ['<img srcset="{{u}}">', '<img ng-srcset="{{u}}">'].map(function(html) {
         return compiledAttr(env, html, {u: smuggled}, null, 'srcset');
       });
-      return values.some(leaksEvil) ? 'srcset kept ' + values.join(' | ') : null;
+      if (values.some(leaksEvil)) return 'srcset kept ' + values.join(' | ');
+      return srcsetFuzzLeak(env);
     }
   },
   {
