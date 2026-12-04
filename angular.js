@@ -1,5 +1,5 @@
 /**
- * @license AngularJS v1.10.4-local+sha.ed73bd9bd
+ * @license AngularJS v1.10.9-local+sha.3a7f38526
  * (c) 2010-2020 Google LLC. http://angularjs.org
  * License: MIT
  */
@@ -99,7 +99,7 @@ function isValidObjectMaxDepth(maxDepth) {
 function minErr(module, ErrorConstructor) {
   ErrorConstructor = ErrorConstructor || Error;
 
-  var url = 'https://errors.angularjs.org/1.10.4-local+sha.ed73bd9bd/';
+  var url = 'https://errors.angularjs.org/1.10.9-local+sha.3a7f38526/';
   var regex = url.replace('.', '\\.') + '[\\s\\S]*';
   var errRegExp = new RegExp(regex, 'g');
 
@@ -1146,7 +1146,9 @@ function copy(source, destination, maxDepth) {
         return new source.constructor(source.valueOf());
 
       case '[object RegExp]':
-        var re = new RegExp(source.source, source.toString().match(/[^/]*$/)[0]);
+        // Flags follow the last `/`. Scanning with lastIndexOf stays linear (CVE-2023-26116).
+        var reString = source.toString();
+        var re = new RegExp(source.source, reString.slice(reString.lastIndexOf('/') + 1));
         re.lastIndex = source.lastIndex;
         return re;
 
@@ -2836,10 +2838,10 @@ function toDebugString(obj, maxDepth) {
 var version = {
   // These placeholder strings will be replaced by grunt's `build` task.
   // They need to be double- or single-quoted.
-  full: '1.10.4-local+sha.ed73bd9bd',
+  full: '1.10.9-local+sha.3a7f38526',
   major: 1,
   minor: 10,
-  dot: 4,
+  dot: 9,
   codeName: 'snapshot'
 };
 
@@ -2991,7 +2993,7 @@ function publishExternalAPI(angular) {
       });
     }
   ])
-  .info({ angularVersion: '1.10.4-local+sha.ed73bd9bd' });
+  .info({ angularVersion: '1.10.9-local+sha.3a7f38526' });
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -9424,40 +9426,42 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       // `$sce.trustAsHtml` on the whole `img` tag and inject it into the DOM using the
       // `ng-bind-html` directive.
 
-      var result = '';
+      // Split candidates exactly as the HTML spec's "parse a srcset attribute" algorithm does, so the
+      // URLs sanitized here are the URLs the browser loads (CVE-2024-8372). A URL runs to the next
+      // whitespace and may contain commas; its descriptors run to the next comma outside parentheses.
+      // The scan is linear; the regex split it replaces was quadratic (CVE-2024-21490).
+      var candidates = [];
+      var length = value.length;
+      var pos = 0;
+      while (true) {
+        while (pos < length && (isSrcsetSpace(value.charAt(pos)) || value.charAt(pos) === ',')) pos++;
+        if (pos >= length) break;
 
-      // Security fix: Replace regex-based srcset splitting to prevent ReDoS
-      // (SNYK-JS-ANGULAR-6091113, CVSSv3 7.5 HIGH)
-      // The original regex /(\s+\d+x\s*,|\s+\d+w\s*,|\s+,|,\s+)/ is vulnerable to
-      // super-linear backtracking when given long strings of whitespace.
-      // Fix: Split on commas only, then parse each entry for URI + descriptor.
-      var trimmedSrcset = trim(value);
-      var entries = trimmedSrcset.split(',');
-
-      for (var i = 0; i < entries.length; i++) {
-        var entry = trim(entries[i]);
-        if (!entry) continue;
-
-        // Split entry into URI and optional descriptor (e.g., "100w" or "2x")
-        // The descriptor is always the last whitespace-separated token if it matches \d+[xw]
-        var parts = entry.split(/\s+/);
-        var uri, descriptor;
-
-        if (parts.length > 1 && /^\d+[xw]$/.test(parts[parts.length - 1])) {
-          descriptor = parts.pop();
-          uri = parts.join(' ');
+        var urlStart = pos;
+        while (pos < length && !isSrcsetSpace(value.charAt(pos))) pos++;
+        var urlEnd = pos;
+        var descriptors = '';
+        if (value.charAt(urlEnd - 1) === ',') {
+          while (value.charAt(urlEnd - 1) === ',') urlEnd--;
         } else {
-          uri = entry;
-          descriptor = null;
+          var descriptorsStart = pos;
+          var inParens = false;
+          for (; pos < length; pos++) {
+            var ch = value.charAt(pos);
+            if (ch === '(') inParens = true;
+            else if (ch === ')') inParens = false;
+            else if (ch === ',' && !inParens) break;
+          }
+          descriptors = trim(value.slice(descriptorsStart, pos));
+          pos++;
         }
-
-        if (result) result += ', ';
-        result += $sce.getTrustedMediaUrl(trim(uri));
-        if (descriptor) {
-          result += ' ' + descriptor;
-        }
+        candidates.push($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd)) + (descriptors ? ' ' + descriptors : ''));
       }
-      return result;
+      return candidates.join(', ');
+    }
+
+    function isSrcsetSpace(ch) {
+      return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\f' || ch === '\r';
     }
 
 
@@ -22652,15 +22656,31 @@ function currencyFilter($locale) {
       fractionSize = formats.PATTERNS[1].maxFrac;
     }
 
-    // If the currency symbol is empty, trim whitespace around the symbol
-    var currencySymbolRe = !currencySymbol ? /\s*\u00A4\s*/g : /\u00A4/g;
-
     // if null or undefined pass it through
-    return (amount == null)
-        ? amount
-        : formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize).
-            replace(currencySymbolRe, currencySymbol);
+    if (amount == null) return amount;
+
+    var formatted = formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize);
+    return currencySymbol ?
+        formatted.replace(/\u00A4/g, currencySymbol) :
+        removeCurrencySymbol(formatted);
   };
+}
+
+// Removes each currency symbol together with the whitespace around it. Done by hand because
+// /\s*\u00A4\s*/g is quadratic on long whitespace runs from a locale's posPre (CVE-2022-25844).
+function removeCurrencySymbol(text) {
+  var result = '';
+  var pos = 0;
+  var symbol;
+  while ((symbol = text.indexOf('\u00A4', pos)) !== -1) {
+    var start = symbol;
+    while (start > pos && /\s/.test(text.charAt(start - 1))) start--;
+    var end = symbol + 1;
+    while (end < text.length && /\s/.test(text.charAt(end))) end++;
+    result += text.slice(pos, start);
+    pos = end;
+  }
+  return result + text.slice(pos);
 }
 
 /**
@@ -25389,22 +25409,69 @@ function isObjectEmpty(obj) {
 var ISO_DATE_REGEXP = /^\d{4,}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+(?:[+-][0-2]\d:[0-5]\d|Z)$/;
 // See valid URLs in RFC3987 (http://tools.ietf.org/html/rfc3987)
 // Note: We are being more lenient, because browsers are too.
-//   1. Scheme
-//   2. Slashes
-//   3. Username
-//   4. Password
-//   5. Hostname
-//   6. Port
-//   7. Path
-//   8. Query
-//   9. Fragment
-//                 1111111111111111 222   333333    44444        55555555555555555555555     666     77777777     8888888     999
-// Security fix: Replace URL validation regex with a ReDoS-safe version
-// (SNYK-JS-ANGULAR-3373046 / CVE-2020-7212)
-// The original regex had nested optional groups with overlapping character classes
-// that could cause catastrophic backtracking on certain JS engines.
-// This simplified version validates the essential URL structure without backtracking risk.
-var URL_REGEXP = /^[a-z][a-z\d.+-]*:\/*[^\s]*$/i;
+//
+// isValidUrl accepts exactly the strings matched by AngularJS 1.8's
+//   /^[a-z][a-z\d.+-]*:\/*(?:[^:@]+(?::[^@]+)?@)?(?:[^\s:/?#]+|\[[a-f\d:]+])(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i
+// i.e. scheme, slashes, optional `user[:password]@`, host or [IPv6], optional port, path, query and
+// fragment. A regex engine backtracks quadratically on that pattern (CVE-2023-26118), so it is
+// checked by hand. Every part is forced once its start is known, which keeps the check linear:
+//   - a host cannot start with `/`, so without credentials the host starts after all the slashes;
+//   - credentials can absorb the slashes, and their `@` is the same however many slashes \/* took.
+var URL_SCHEME_REGEXP = /^[a-z][a-z\d.+-]*:/i;
+var URL_HOST_END_REGEXP = /[\s:/?#]/;
+var URL_IPV6_CHAR_REGEXP = /[a-f\d:]/i;
+var URL_LINE_TERMINATOR_REGEXP = /[\n\r\u2028\u2029]/;
+
+function isValidUrl(url) {
+  var scheme = URL_SCHEME_REGEXP.exec(url);
+  if (!scheme) return false;
+  var afterScheme = scheme[0].length;
+  var afterSlashes = afterScheme;
+  while (url.charAt(afterSlashes) === '/') afterSlashes++;
+  if (isValidUrlFromHost(url, afterSlashes)) return true;
+  var at = urlCredentialsEnd(url, afterScheme);
+  return at !== -1 && isValidUrlFromHost(url, at + 1);
+}
+
+// Index of the `@` that ends `user[:password]@` starting at `pos`, or -1.
+function urlCredentialsEnd(url, pos) {
+  var end = pos;
+  while (end < url.length && url.charAt(end) !== ':' && url.charAt(end) !== '@') end++;
+  if (end === pos || end === url.length) return -1;
+  if (url.charAt(end) === '@') return end;
+  var at = url.indexOf('@', end + 1);
+  return at > end + 1 ? at : -1;
+}
+
+function isValidUrlFromHost(url, pos) {
+  var end = pos;
+  while (end < url.length && !URL_HOST_END_REGEXP.test(url.charAt(end))) end++;
+  if (end > pos && isValidUrlAfterHost(url, end)) return true;
+  if (url.charAt(pos) !== '[') return false;
+  end = pos + 1;
+  while (end < url.length && URL_IPV6_CHAR_REGEXP.test(url.charAt(end))) end++;
+  return end > pos + 1 && url.charAt(end) === ']' && isValidUrlAfterHost(url, end + 1);
+}
+
+function isValidUrlAfterHost(url, pos) {
+  var length = url.length;
+  if (url.charAt(pos) === ':') {
+    var portStart = ++pos;
+    while (pos < length && url.charAt(pos) >= '0' && url.charAt(pos) <= '9') pos++;
+    if (pos === portStart) return false;
+  }
+  if (url.charAt(pos) === '/') {
+    while (pos < length && url.charAt(pos) !== '?' && url.charAt(pos) !== '#') pos++;
+  }
+  if (url.charAt(pos) === '?') {
+    while (pos < length && url.charAt(pos) !== '#') pos++;
+  }
+  if (url.charAt(pos) === '#') {
+    pos++;
+    while (pos < length && !URL_LINE_TERMINATOR_REGEXP.test(url.charAt(pos))) pos++;
+  }
+  return pos === length;
+}
 // eslint-disable-next-line max-len
 var EMAIL_REGEXP = /^(?=.{1,254}$)(?=.{1,64}@)[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+(\.[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+)*@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
 var NUMBER_REGEXP = /^\s*(-|\+)?(\d+|(\d*(\.\d*)))([eE][+-]?\d+)?\s*$/;
@@ -27322,7 +27389,7 @@ function urlInputType(scope, element, attr, ctrl, $sniffer, $browser) {
 
   ctrl.$validators.url = function(modelValue, viewValue) {
     var value = modelValue || viewValue;
-    return ctrl.$isEmpty(value) || URL_REGEXP.test(value);
+    return ctrl.$isEmpty(value) || isValidUrl(value);
   };
 }
 
