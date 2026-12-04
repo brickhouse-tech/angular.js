@@ -8,7 +8,7 @@
 > **Security patches for AngularJS 1.x.** Fixes for all 12 published advisories against angular@1.8.3, each one proven by a proof-of-concept test that runs in CI. Zero code changes required. Open source alternative to $15K–$50K/year commercial support.
 
 > [!WARNING]
-> **Security notice (December 2026).** Versions up to and including **1.10.9** claimed fixes for six advisories that were not actually fixed: CVE-2022-25844, CVE-2023-26116, CVE-2023-26117, CVE-2023-26118 and CVE-2025-2336, plus CVE-2025-4690, which this README did not list at all. Our CI checked that a comment marking each fix was present in the build, not that the exploit stopped working. **1.10.10 fixes all six.** (1.10.8 and 1.10.9 only changed the changelog.) CI now runs a proof of concept for every advisory against the built package, and against upstream AngularJS 1.8.3 to prove each test still detects the bug, and the table below is generated from those tests. Please upgrade to 1.10.10 or later. Thanks to Jason Frey ([@Fryguy](https://github.com/Fryguy)) for the report. Details are in the [security advisories](https://github.com/brickhouse-tech/angular.js/security/advisories).
+> **Security notice (December 2026).** Versions up to and including **1.10.9** claimed fixes for six advisories that were not actually fixed: CVE-2022-25844, CVE-2023-26116, CVE-2023-26117, CVE-2023-26118 and CVE-2025-2336, plus CVE-2025-4690, which this README did not list at all. Our CI checked that a comment marking each fix was present in the build, not that the exploit stopped working. **1.10.10 fixes all six.** (1.10.8 and 1.10.9 only changed the changelog.) 1.10.10 and 1.10.11 then introduced a srcset regression: a blocked URL whose normalized form ended in a comma let the next srcset candidate load unsanitized. **1.10.12 fixes it**, and the security suite now fuzzes srcset against the browser's parsing rules. CI now runs a proof of concept for every advisory against the built package, and against upstream AngularJS 1.8.3 to prove each test still detects the bug, and the table below is generated from those tests. Please upgrade to 1.10.12 or later. Thanks to Jason Frey ([@Fryguy](https://github.com/Fryguy)) for the report. Details are in the [security advisories](https://github.com/brickhouse-tech/angular.js/security/advisories).
 
 **[Try the Live Demo →](https://brickhouse-tech.github.io/angular-lts-demo/)**
 
@@ -39,7 +39,7 @@ Most enterprises face three bad options:
 ✅ **Drop-in replacement** — Same API, same behavior, zero code changes  
 ✅ **MIT licensed** — Free and open source, forever  
 ✅ **Actively maintained** — CI/CD, npm provenance, GitHub security advisories  
-✅ **Current** — **1.10.10** or later contains every fix below
+✅ **Current** — **1.10.12** or later contains every fix below
 
 **One command. Zero refactoring. Full security compliance.**
 
@@ -53,7 +53,7 @@ Most enterprises face three bad options:
 | 1 | [CVE-2026-11998](https://github.com/advisories/GHSA-7x27-g8rg-x87w) | High | `$sceDelegate` RegExp matcher with a top-level alternation escapes its `^...$` anchors (XSS) | Fixed |
 | 2 | [CVE-2025-0716](https://github.com/advisories/GHSA-j58c-ww9w-pwp5) | Low | SVG `<image href>` bypasses `imgSrcSanitizationTrustedUrlList` in `$compile` | Fixed |
 | 3 | [CVE-2025-2336](https://github.com/advisories/GHSA-4p4w-6hg8-63wx) | Medium | SVG `<image href>` and `xlink:href` bypass `imgSrcSanitizationTrustedUrlList` in `$sanitize` | Fixed |
-| 4 | [CVE-2024-8372](https://github.com/advisories/GHSA-m9gf-397r-hwpg) | Low | `img[srcset]` candidate smuggled after an invalid descriptor bypasses image URL sanitization | Fixed |
+| 4 | [CVE-2024-8372](https://github.com/advisories/GHSA-m9gf-397r-hwpg) | Low | `img[srcset]` candidate smuggled past image URL sanitization (checked by fuzzing against the HTML srcset parser) | Fixed |
 | 5 | [CVE-2024-8373](https://github.com/advisories/GHSA-mqm9-c95h-x2p6) | Low | `<source srcset>` is not sanitized | Fixed |
 | 6 | [CVE-2024-21490](https://github.com/advisories/GHSA-4w4v-5hc9-xrr2) | High | ReDoS in `ng-srcset` parsing | Fixed |
 | 7 | [CVE-2023-26116](https://github.com/advisories/GHSA-2vrf-hf26-jrp5) | Medium | ReDoS in `angular.copy()` of a RegExp | Fixed |
@@ -90,14 +90,14 @@ Your `package.json` should now show:
 ```json
 {
   "dependencies": {
-    "@brickhouse-tech/angular-lts": "^1.10.10"
+    "@brickhouse-tech/angular-lts": "^1.10.12"
   }
 }
 ```
 
 If you're using a CDN, point to:
 ```html
-<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.10/angular.min.js"></script>
+<script src="https://unpkg.com/@brickhouse-tech/angular-lts@1.10.12/angular.min.js"></script>
 ```
 
 ---
@@ -149,7 +149,7 @@ Every contribution helps keep this project alive for the thousands of teams stil
 ## Technical Details
 
 - **Upstream:** Based on `angular@1.8.3` (final official release)
-- **Current version:** `1.10.10` or later (contains every fix in the table above)
+- **Current version:** `1.10.12` or later (contains every fix in the table above)
 - **Testing:** CI via GitHub Actions, tested on Node 20+
 - **Publishing:** OIDC npm publishing with provenance attestation
 - **License:** MIT (same as original AngularJS)

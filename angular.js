@@ -1,5 +1,5 @@
 /**
- * @license AngularJS v1.10.9-local+sha.3a7f38526
+ * @license AngularJS v1.10.12-local+sha.02d03cb0d
  * (c) 2010-2020 Google LLC. http://angularjs.org
  * License: MIT
  */
@@ -99,7 +99,7 @@ function isValidObjectMaxDepth(maxDepth) {
 function minErr(module, ErrorConstructor) {
   ErrorConstructor = ErrorConstructor || Error;
 
-  var url = 'https://errors.angularjs.org/1.10.9-local+sha.3a7f38526/';
+  var url = 'https://errors.angularjs.org/1.10.12-local+sha.02d03cb0d/';
   var regex = url.replace('.', '\\.') + '[\\s\\S]*';
   var errRegExp = new RegExp(regex, 'g');
 
@@ -2838,10 +2838,10 @@ function toDebugString(obj, maxDepth) {
 var version = {
   // These placeholder strings will be replaced by grunt's `build` task.
   // They need to be double- or single-quoted.
-  full: '1.10.9-local+sha.3a7f38526',
+  full: '1.10.12-local+sha.02d03cb0d',
   major: 1,
   minor: 10,
-  dot: 9,
+  dot: 12,
   codeName: 'snapshot'
 };
 
@@ -2993,7 +2993,7 @@ function publishExternalAPI(angular) {
       });
     }
   ])
-  .info({ angularVersion: '1.10.9-local+sha.3a7f38526' });
+  .info({ angularVersion: '1.10.12-local+sha.02d03cb0d' });
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -9455,9 +9455,20 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           descriptors = trim(value.slice(descriptorsStart, pos));
           pos++;
         }
-        candidates.push($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd)) + (descriptors ? ' ' + descriptors : ''));
+        candidates.push(escapeTrailingCommas($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd))) +
+            (descriptors ? ' ' + descriptors : ''));
       }
       return candidates.join(', ');
+    }
+
+    // A blocked URL comes back as 'unsafe:' + its normalized form. Normalizing strips characters such
+    // as U+00A0 or U+0001 that are not srcset separators, so the result can end in a comma. Browsers
+    // drop a URL's trailing commas and read what follows as a new candidate, which would then load
+    // unsanitized. Escaping them keeps one sanitized URL per candidate.
+    function escapeTrailingCommas(url) {
+      var end = url.length;
+      while (end > 0 && url.charAt(end - 1) === ',') end--;
+      return url.slice(0, end) + new Array(url.length - end + 1).join('%2C');
     }
 
     function isSrcsetSpace(ch) {
@@ -20058,6 +20069,14 @@ function $$SanitizeUriProvider() {
       var normalizedVal = urlResolve(uri && uri.trim()).href;
       if (normalizedVal !== '' && !normalizedVal.match(regex)) {
         return 'unsafe:' + normalizedVal;
+      }
+      // Also check the untrimmed URL, which is what the browser loads. String#trim strips characters
+      // such as U+00A0 that the URL parser keeps, so '\u00A0https://allowed/' passes the trimmed check
+      // yet resolves to a relative URL outside the allowlist. The trimmed check above stays because
+      // some parsers strip U+3000 when markup is re-parsed (mXSS).
+      var loadedVal = urlResolve(uri).href;
+      if (loadedVal !== '' && !loadedVal.match(regex)) {
+        return 'unsafe:' + loadedVal;
       }
       return uri;
     };
