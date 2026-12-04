@@ -2123,9 +2123,20 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           descriptors = trim(value.slice(descriptorsStart, pos));
           pos++;
         }
-        candidates.push($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd)) + (descriptors ? ' ' + descriptors : ''));
+        candidates.push(escapeTrailingCommas($sce.getTrustedMediaUrl(value.slice(urlStart, urlEnd))) +
+            (descriptors ? ' ' + descriptors : ''));
       }
       return candidates.join(', ');
+    }
+
+    // A blocked URL comes back as 'unsafe:' + its normalized form. Normalizing strips characters such
+    // as U+00A0 or U+0001 that are not srcset separators, so the result can end in a comma. Browsers
+    // drop a URL's trailing commas and read what follows as a new candidate, which would then load
+    // unsanitized. Escaping them keeps one sanitized URL per candidate.
+    function escapeTrailingCommas(url) {
+      var end = url.length;
+      while (end > 0 && url.charAt(end - 1) === ',') end--;
+      return url.slice(0, end) + new Array(url.length - end + 1).join('%2C');
     }
 
     function isSrcsetSpace(ch) {

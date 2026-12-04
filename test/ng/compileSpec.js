@@ -11587,6 +11587,8 @@ describe('$compile', function() {
         'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x':
           'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x',
         'javascript:doEvilStuff() 2x': 'unsafe:javascript:doEvilStuff() 2x',
+        // A blocked URL whose normalized form ends in a comma must not split into a new candidate
+        'javascript:a,\u00a0 javascript:b': 'unsafe:javascript:a%2C javascript:b',
         'http://example.com/image1.png 1x,javascript:doEvilStuff() 2x':'http://example.com/image1.png 1x, unsafe:javascript:doEvilStuff() 2x',
         // A candidate smuggled after an invalid descriptor is still sanitized (CVE-2024-8372)
         'http://example.com/image1.png x,javascript:doEvilStuff()':'http://example.com/image1.png x, unsafe:javascript:doEvilStuff()',

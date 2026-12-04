@@ -26,6 +26,12 @@ describe('sanitizeUri', function() {
 
   describe('img[src] sanitization', function() {
 
+    it('should check the untrimmed url the browser loads', function() {
+      sanitizeUriProvider.imgSrcSanitizationTrustedUrlList(/^https:\/\/good\.com\//);
+      expect(sanitizeImg('https://good.com/a.png')).toBe('https://good.com/a.png');
+      expect(sanitizeImg('\u00a0https://good.com/a.png')).toMatch(/^unsafe:/);
+    });
+
     it('should sanitize javascript: urls', function() {
       testUrl = 'javascript:doEvilStuff()';
       expect(sanitizeImg(testUrl)).toBe('unsafe:javascript:doEvilStuff()');
