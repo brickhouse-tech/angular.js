@@ -22,6 +22,3 @@ npm-debug.log
 .vscode
 *.log
 *.stackdump
-scripts/code.angularjs.org-firebase/deploy
-scripts/docs.angularjs.org-firebase/deploy
-scripts/docs.angularjs.org-firebase/functions/content

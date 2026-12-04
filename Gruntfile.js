@@ -14,9 +14,6 @@ var semver = require('semver');
 var exec = require('shelljs').exec;
 var pkg = require(__dirname + '/package.json');
 
-var codeScriptFolder = util.codeScriptFolder;
-var docsScriptFolder = util.docsScriptFolder;
-
 // Node.js version checks
 if (!semver.satisfies(process.version, pkg.engines.node)) {
   reportOrFail('Invalid node version (' + process.version + '). ' +
@@ -44,12 +41,6 @@ module.exports = function(grunt) {
   var NG_VERSION = versionInfo.currentVersion;
   NG_VERSION.cdn = versionInfo.cdnVersion;
   var dist = 'angular-' + NG_VERSION.full;
-
-  var deployVersion = NG_VERSION.full;
-
-  if (NG_VERSION.isSnapshot) {
-    deployVersion = NG_VERSION.distTag === 'latest' ? 'snapshot-stable' : 'snapshot';
-  }
 
   if (versionInfo.cdnVersion == null) {
     throw new Error('Unable to read CDN version, are you offline or has the CDN not been properly pushed?\n' +
@@ -136,19 +127,13 @@ module.exports = function(grunt) {
 
 
     protractor: {
-      normal: 'protractor-conf.js',
-      circleci: 'protractor-circleci-conf.js'
+      normal: 'protractor-conf.js'
     },
 
 
     clean: {
       build: ['build'],
-      tmp: ['tmp'],
-      deploy: [
-        codeScriptFolder + '/deploy',
-        docsScriptFolder + '/deploy',
-        docsScriptFolder + '/functions/content'
-      ]
+      tmp: ['tmp']
     },
 
     eslint: {
@@ -158,8 +143,6 @@ module.exports = function(grunt) {
           'benchmarks/**/*.js',
           'docs/**/*.js',
           'lib/**/*.js',
-          'scripts/**/*.js',
-          '!scripts/*/*/node_modules/**',
           'src/**/*.js',
           'test/**/*.js',
           'i18n/**/*.js',
@@ -345,47 +328,6 @@ module.exports = function(grunt) {
             flatten: true
           }
         ]
-      },
-      deployFirebaseCode: {
-        files: [
-          {
-            cwd: 'build',
-            src: '**',
-            dest: codeScriptFolder + '/deploy/' + deployVersion + '/',
-            expand: true
-          }
-        ]
-      },
-      deployFirebaseDocs: {
-        files: [
-          // The source files are needed by the embedded examples in the docs app.
-          {
-            src: ['build/angular*.{js,js.map,min.js}', 'build/sitemap.xml'],
-            dest: docsScriptFolder + '/deploy/',
-            expand: true,
-            flatten: true
-          },
-          {
-            cwd: 'build/docs',
-            src: ['**', '!ptore2e/**', '!index*.html'],
-            dest: docsScriptFolder + '/deploy/',
-            expand: true
-          },
-          {
-            src: 'build/docs/index-production.html',
-            dest: docsScriptFolder + '/deploy/index.html'
-          },
-          {
-            src: 'build/docs/index-production.html',
-            dest: docsScriptFolder + '/functions/content/index.html'
-          },
-          {
-            cwd: 'build/docs',
-            src: 'partials/**',
-            dest: docsScriptFolder + '/functions/content/',
-            expand: true
-          }
-        ]
       }
     },
 
@@ -419,15 +361,6 @@ module.exports = function(grunt) {
     write: {
       versionTXT: {file: 'build/version.txt', val: NG_VERSION.full},
       versionJSON: {file: 'build/version.json', val: JSON.stringify(NG_VERSION)}
-    },
-
-    bump: {
-      options: {
-        files: ['package.json'],
-        commit: false,
-        createTag: false,
-        push: false
-      }
     }
   });
 
@@ -463,10 +396,6 @@ module.exports = function(grunt) {
     'connect:testserver',
     'protractor:normal'
   ]);
-  grunt.registerTask('test:circleci-protractor', 'Run the end to end tests with Protractor for CircleCI builds', [
-    'connect:testserver',
-    'protractor:circleci'
-  ]);
   grunt.registerTask('test:e2e', 'Alias for test:protractor', ['test:protractor']);
   grunt.registerTask('test:promises-aplus',[
     'build:promises-aplus-adapter',
@@ -493,10 +422,6 @@ module.exports = function(grunt) {
     'ddescribe-iit',
     'merge-conflict',
     'eslint'
-  ]);
-  grunt.registerTask('prepareDeploy', [
-    'copy:deployFirebaseCode',
-    'copy:deployFirebaseDocs'
   ]);
   grunt.registerTask('default', ['package']);
 };
