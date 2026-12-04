@@ -68,15 +68,31 @@ function currencyFilter($locale) {
       fractionSize = formats.PATTERNS[1].maxFrac;
     }
 
-    // If the currency symbol is empty, trim whitespace around the symbol
-    var currencySymbolRe = !currencySymbol ? /\s*\u00A4\s*/g : /\u00A4/g;
-
     // if null or undefined pass it through
-    return (amount == null)
-        ? amount
-        : formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize).
-            replace(currencySymbolRe, currencySymbol);
+    if (amount == null) return amount;
+
+    var formatted = formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize);
+    return currencySymbol ?
+        formatted.replace(/\u00A4/g, currencySymbol) :
+        removeCurrencySymbol(formatted);
   };
+}
+
+// Removes each currency symbol together with the whitespace around it. Done by hand because
+// /\s*\u00A4\s*/g is quadratic on long whitespace runs from a locale's posPre (CVE-2022-25844).
+function removeCurrencySymbol(text) {
+  var result = '';
+  var pos = 0;
+  var symbol;
+  while ((symbol = text.indexOf('\u00A4', pos)) !== -1) {
+    var start = symbol;
+    while (start > pos && /\s/.test(text.charAt(start - 1))) start--;
+    var end = symbol + 1;
+    while (end < text.length && /\s/.test(text.charAt(end))) end++;
+    result += text.slice(pos, start);
+    pos = end;
+  }
+  return result + text.slice(pos);
 }
 
 /**
