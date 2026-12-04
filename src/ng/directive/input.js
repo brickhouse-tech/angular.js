@@ -12,22 +12,69 @@
 var ISO_DATE_REGEXP = /^\d{4,}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+(?:[+-][0-2]\d:[0-5]\d|Z)$/;
 // See valid URLs in RFC3987 (http://tools.ietf.org/html/rfc3987)
 // Note: We are being more lenient, because browsers are too.
-//   1. Scheme
-//   2. Slashes
-//   3. Username
-//   4. Password
-//   5. Hostname
-//   6. Port
-//   7. Path
-//   8. Query
-//   9. Fragment
-//                 1111111111111111 222   333333    44444        55555555555555555555555     666     77777777     8888888     999
-// Security fix: Replace URL validation regex with a ReDoS-safe version
-// (SNYK-JS-ANGULAR-3373046 / CVE-2020-7212)
-// The original regex had nested optional groups with overlapping character classes
-// that could cause catastrophic backtracking on certain JS engines.
-// This simplified version validates the essential URL structure without backtracking risk.
-var URL_REGEXP = /^[a-z][a-z\d.+-]*:\/*[^\s]*$/i;
+//
+// isValidUrl accepts exactly the strings matched by AngularJS 1.8's
+//   /^[a-z][a-z\d.+-]*:\/*(?:[^:@]+(?::[^@]+)?@)?(?:[^\s:/?#]+|\[[a-f\d:]+])(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i
+// i.e. scheme, slashes, optional `user[:password]@`, host or [IPv6], optional port, path, query and
+// fragment. A regex engine backtracks quadratically on that pattern (CVE-2023-26118), so it is
+// checked by hand. Every part is forced once its start is known, which keeps the check linear:
+//   - a host cannot start with `/`, so without credentials the host starts after all the slashes;
+//   - credentials can absorb the slashes, and their `@` is the same however many slashes \/* took.
+var URL_SCHEME_REGEXP = /^[a-z][a-z\d.+-]*:/i;
+var URL_HOST_END_REGEXP = /[\s:/?#]/;
+var URL_IPV6_CHAR_REGEXP = /[a-f\d:]/i;
+var URL_LINE_TERMINATOR_REGEXP = /[\n\r\u2028\u2029]/;
+
+function isValidUrl(url) {
+  var scheme = URL_SCHEME_REGEXP.exec(url);
+  if (!scheme) return false;
+  var afterScheme = scheme[0].length;
+  var afterSlashes = afterScheme;
+  while (url.charAt(afterSlashes) === '/') afterSlashes++;
+  if (isValidUrlFromHost(url, afterSlashes)) return true;
+  var at = urlCredentialsEnd(url, afterScheme);
+  return at !== -1 && isValidUrlFromHost(url, at + 1);
+}
+
+// Index of the `@` that ends `user[:password]@` starting at `pos`, or -1.
+function urlCredentialsEnd(url, pos) {
+  var end = pos;
+  while (end < url.length && url.charAt(end) !== ':' && url.charAt(end) !== '@') end++;
+  if (end === pos || end === url.length) return -1;
+  if (url.charAt(end) === '@') return end;
+  var at = url.indexOf('@', end + 1);
+  return at > end + 1 ? at : -1;
+}
+
+function isValidUrlFromHost(url, pos) {
+  var end = pos;
+  while (end < url.length && !URL_HOST_END_REGEXP.test(url.charAt(end))) end++;
+  if (end > pos && isValidUrlAfterHost(url, end)) return true;
+  if (url.charAt(pos) !== '[') return false;
+  end = pos + 1;
+  while (end < url.length && URL_IPV6_CHAR_REGEXP.test(url.charAt(end))) end++;
+  return end > pos + 1 && url.charAt(end) === ']' && isValidUrlAfterHost(url, end + 1);
+}
+
+function isValidUrlAfterHost(url, pos) {
+  var length = url.length;
+  if (url.charAt(pos) === ':') {
+    var portStart = ++pos;
+    while (pos < length && url.charAt(pos) >= '0' && url.charAt(pos) <= '9') pos++;
+    if (pos === portStart) return false;
+  }
+  if (url.charAt(pos) === '/') {
+    while (pos < length && url.charAt(pos) !== '?' && url.charAt(pos) !== '#') pos++;
+  }
+  if (url.charAt(pos) === '?') {
+    while (pos < length && url.charAt(pos) !== '#') pos++;
+  }
+  if (url.charAt(pos) === '#') {
+    pos++;
+    while (pos < length && !URL_LINE_TERMINATOR_REGEXP.test(url.charAt(pos))) pos++;
+  }
+  return pos === length;
+}
 // eslint-disable-next-line max-len
 var EMAIL_REGEXP = /^(?=.{1,254}$)(?=.{1,64}@)[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+(\.[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+)*@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
 var NUMBER_REGEXP = /^\s*(-|\+)?(\d+|(\d*(\.\d*)))([eE][+-]?\d+)?\s*$/;
@@ -1945,7 +1992,7 @@ function urlInputType(scope, element, attr, ctrl, $sniffer, $browser) {
 
   ctrl.$validators.url = function(modelValue, viewValue) {
     var value = modelValue || viewValue;
-    return ctrl.$isEmpty(value) || URL_REGEXP.test(value);
+    return ctrl.$isEmpty(value) || isValidUrl(value);
   };
 }
 

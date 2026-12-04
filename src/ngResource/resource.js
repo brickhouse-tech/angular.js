@@ -656,7 +656,10 @@ angular.module('ngResource', ['ng']).
 
           // strip trailing slashes and set the url (unless this behavior is specifically disabled)
           if (self.defaults.stripTrailingSlashes) {
-            url = url.replace(/\/+$/, '') || '/';
+            // A loop instead of /\/+$/, which is quadratic on long runs of slashes (CVE-2023-26117).
+            var urlEnd = url.length;
+            while (urlEnd > 0 && url.charAt(urlEnd - 1) === '/') urlEnd--;
+            url = url.slice(0, urlEnd) || '/';
           }
 
           // Collapse `/.` if found in the last URL path segment before the query.

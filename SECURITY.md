@@ -1,16 +1,19 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-**AngularJS support has officially ended as of January 2022.**
-[See what ending support means](https://docs.angularjs.org/misc/version-support-status)
-and [read the end of life announcement](https://goo.gle/angularjs-end-of-life).
+| Package | Version | Supported |
+| ------- | ------- | --------- |
+| `@brickhouse-tech/angular-lts` | latest 1.10.x | Yes |
+| `@brickhouse-tech/angular-lts` | 1.10.7 and earlier | No. Several advertised fixes were ineffective; upgrade to 1.10.8 or later. |
+| `angular` (upstream) | all | No. Google ended AngularJS support in January 2022. |
 
-Visit [angular.io](https://angular.io) for the actively supported Angular.
+## Reporting a vulnerability
 
-| Version     | Supported          | Status                | Comments                             |
-| ----------- | ------------------ | --------------------- | ------------------------------------ |
-| 1.8.x       | :x:                | All support ended     |                                      |
-| 1.3.x-1.7.x | :x:                | All support ended     |                                      |
-| 1.2.x       | :x:                | All support ended     | Last version to provide IE 8 support |
-| <1.2.0      | :x:                | All support ended     |                                      |
+Report privately through [GitHub Security Advisories](https://github.com/brickhouse-tech/angular.js/security/advisories/new). Please do not open a public issue for an unfixed vulnerability.
+
+We aim to acknowledge a report within a few days. Fixes ship as a patch release together with a published advisory, which credits the reporter unless they ask otherwise. Patches are welcome in the advisory's temporary private fork.
+
+## How fixes are verified
+
+Every advisory has a proof of concept in [`test/security/advisories.js`](test/security/advisories.js). CI runs each one against the built package and fails if any reproduces, and runs them against upstream angular@1.8.3 and fails if any does not. The README's advisory table is generated from the same file. A fix is not claimed until its test passes.

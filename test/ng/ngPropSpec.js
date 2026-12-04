@@ -434,11 +434,11 @@ describe('ngProp*', function() {
           $rootScope.$digest();
           expect(element.prop('srcset')).toEqual('unsafe:javascript:something');
 
-          element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl + \',\' + testUrl"></' + srcsetElement + '>')($rootScope);
+          element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl + \', \' + testUrl"></' + srcsetElement + '>')($rootScope);
           $rootScope.testUrl = $sce.trustAsUrl('javascript:something');
           $rootScope.$digest();
           expect(element.prop('srcset')).toEqual(
-              'unsafe:javascript:something ,unsafe:javascript:something');
+              'unsafe:javascript:something, unsafe:javascript:something');
         }));
 
         it('should use $$sanitizeUri', function() {
@@ -453,15 +453,15 @@ describe('ngProp*', function() {
             expect(element.prop('srcset')).toBe('someSanitizedUrl');
             expect($$sanitizeUri).toHaveBeenCalledWith($rootScope.testUrl, true);
 
-            element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl + \',\' + testUrl"></' + srcsetElement + '>')($rootScope);
+            element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl + \', \' + testUrl"></' + srcsetElement + '>')($rootScope);
             $rootScope.testUrl = 'javascript:yay';
             $rootScope.$apply();
-            expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
+            expect(element.prop('srcset')).toEqual('someSanitizedUrl, someSanitizedUrl');
 
             element = $compile('<' + srcsetElement + ' ng-prop-srcset="\'java\' + testUrl"></' + srcsetElement + '>')($rootScope);
             $rootScope.testUrl = 'script:yay, javascript:nay';
             $rootScope.$apply();
-            expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
+            expect(element.prop('srcset')).toEqual('someSanitizedUrl, someSanitizedUrl');
           });
         });
 
@@ -474,25 +474,28 @@ describe('ngProp*', function() {
             'http://example.com/image.png 128w':'http://example.com/image.png 128w',
             'http://example.com/image.png 2x':'http://example.com/image.png 2x',
             'http://example.com/image.png 1.5x':'http://example.com/image.png 1.5x',
-            'http://example.com/image1.png 1x,http://example.com/image2.png 2x':'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x ,http://example.com/image2.png 2x':'http://example.com/image1.png 1x ,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x, http://example.com/image2.png 2x':'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x , http://example.com/image2.png 2x':'http://example.com/image1.png 1x ,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 48w,http://example.com/image2.png 64w':'http://example.com/image1.png 48w,http://example.com/image2.png 64w',
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x':'http://example.com/image1.png 1x, http://example.com/image2.png 2x',
+            'http://example.com/image1.png 1x ,http://example.com/image2.png 2x':'http://example.com/image1.png 1x, http://example.com/image2.png 2x',
+            'http://example.com/image1.png 1x, http://example.com/image2.png 2x':'http://example.com/image1.png 1x, http://example.com/image2.png 2x',
+            'http://example.com/image1.png 1x , http://example.com/image2.png 2x':'http://example.com/image1.png 1x, http://example.com/image2.png 2x',
+            'http://example.com/image1.png 48w,http://example.com/image2.png 64w':'http://example.com/image1.png 48w, http://example.com/image2.png 64w',
             //Test regex to make sure doesn't mistake parts of url for width descriptors
             'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w':'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w',
-            'http://example.com/image1.png 1x,http://example.com/image2.png 64w':'http://example.com/image1.png 1x,http://example.com/image2.png 64w',
-            'http://example.com/image1.png,http://example.com/image2.png':'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png ,http://example.com/image2.png':'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png, http://example.com/image2.png':'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png , http://example.com/image2.png':'http://example.com/image1.png ,http://example.com/image2.png',
+            'http://example.com/image1.png 1x,http://example.com/image2.png 64w':'http://example.com/image1.png 1x, http://example.com/image2.png 64w',
+            // Without whitespace the comma belongs to the URL, as in the HTML srcset parser
+            'http://example.com/image1.png,http://example.com/image2.png':'http://example.com/image1.png,http://example.com/image2.png',
+            'http://example.com/image1.png ,http://example.com/image2.png':'http://example.com/image1.png, http://example.com/image2.png',
+            'http://example.com/image1.png, http://example.com/image2.png':'http://example.com/image1.png, http://example.com/image2.png',
+            'http://example.com/image1.png , http://example.com/image2.png':'http://example.com/image1.png, http://example.com/image2.png',
             'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x,http://example.com/image3.png 3x',
+              'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x',
             'javascript:doEvilStuff() 2x': 'unsafe:javascript:doEvilStuff() 2x',
-            'http://example.com/image1.png 1x,javascript:doEvilStuff() 2x':'http://example.com/image1.png 1x,unsafe:javascript:doEvilStuff() 2x',
-            'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x':'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x',
+            'http://example.com/image1.png 1x,javascript:doEvilStuff() 2x':'http://example.com/image1.png 1x, unsafe:javascript:doEvilStuff() 2x',
+            // A candidate smuggled after an invalid descriptor is still sanitized (CVE-2024-8372)
+            'http://example.com/image1.png x,javascript:doEvilStuff()':'http://example.com/image1.png x, unsafe:javascript:doEvilStuff()',
+            'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x':'http://example.com/image1.jpg?x=a,b 1x, http://example.com/ima,ge2.jpg 2x',
             //Test regex to make sure doesn't mistake parts of url for pixel density descriptors
-            'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x':'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x'
+            'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x':'http://example.com/image1.jpg?x=a2x,b 1x, http://example.com/ima,ge2.jpg 2x'
           };
 
           forEach(testSet, function(ref, url) {
