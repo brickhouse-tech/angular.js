@@ -1,14 +1,10 @@
 'use strict';
 
-var serveFavicon = require('serve-favicon');
-var serveStatic = require('serve-static');
-var serveIndex = require('serve-index');
 var files = require('./angularFiles').files;
 var mergeFilesFor = require('./angularFiles').mergeFilesFor;
 var util = require('./lib/grunt/utils.js');
 var versionInfo = require('./lib/versions/version-info');
 var path = require('path');
-var e2e = require('./test/e2e/tools');
 
 var semver = require('semver');
 var exec = require('shelljs').exec;
@@ -48,53 +44,6 @@ module.exports = function(grunt) {
   //config
   grunt.initConfig({
     NG_VERSION: NG_VERSION,
-    connect: {
-      devserver: {
-        options: {
-          port: 8000,
-          hostname: '0.0.0.0',
-          base: '.',
-          keepalive: true,
-          middleware: function(connect, options) {
-            var base = Array.isArray(options.base) ? options.base[options.base.length - 1] : options.base;
-            return [
-              util.conditionalCsp(),
-              util.rewrite(),
-              e2e.middleware(),
-              serveFavicon('images/favicon.ico'),
-              serveStatic(base),
-              serveIndex(base)
-            ];
-          }
-        }
-      },
-      testserver: {
-        options: {
-          // We start the webserver as a separate process from the E2E tests
-          port: 8000,
-          hostname: '0.0.0.0',
-          middleware: function(connect, options) {
-            var base = Array.isArray(options.base) ? options.base[options.base.length - 1] : options.base;
-            return [
-              function(req, resp, next) {
-                // cache GET requests to speed up tests
-                if (req.method === 'GET') {
-                  resp.setHeader('Cache-control', 'public, max-age=3600');
-                }
-
-                next();
-              },
-              util.conditionalCsp(),
-              e2e.middleware(),
-              serveFavicon('images/favicon.ico'),
-              serveStatic(base)
-            ];
-          }
-        }
-      }
-    },
-
-
     tests: {
       jqlite: 'karma-jqlite.conf.js',
       jquery: 'karma-jquery.conf.js',
@@ -114,11 +63,6 @@ module.exports = function(grunt) {
       'jquery-2.1': 'karma-jquery-2.1.conf.js',
       modules: 'karma-modules.conf.js',
       docs: 'karma-docs.conf.js'
-    },
-
-
-    protractor: {
-      normal: 'protractor-conf.js'
     },
 
 
@@ -326,12 +270,11 @@ module.exports = function(grunt) {
   });
 
   //alias tasks
-  grunt.registerTask('test', 'Run unit, docs and e2e tests with Karma', [
+  grunt.registerTask('test', 'Run unit and docs tests with Karma', [
     'package',
     'test:unit',
     'test:promises-aplus',
-    'tests:docs',
-    'test:protractor'
+    'tests:docs'
   ]);
   grunt.registerTask('test:jqlite', 'Run the unit tests with Karma' , ['tests:jqlite']);
   grunt.registerTask('test:jquery', 'Run the jQuery (latest) unit tests with Karma', ['tests:jquery']);
@@ -351,17 +294,10 @@ module.exports = function(grunt) {
     'test:jquery-2.1',
     'test:modules'
   ]);
-  grunt.registerTask('test:protractor', 'Run the end to end tests with Protractor and keep a test server running in the background', [
-    'webdriver',
-    'connect:testserver',
-    'protractor:normal'
-  ]);
-  grunt.registerTask('test:e2e', 'Alias for test:protractor', ['test:protractor']);
   grunt.registerTask('test:promises-aplus',[
     'build:promises-aplus-adapter',
     'shell:promises-aplus-tests'
   ]);
-  grunt.registerTask('webserver', ['connect:devserver']);
   grunt.registerTask('package', [
     'validate-angular-files',
     'clean',

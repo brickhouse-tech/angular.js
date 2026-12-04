@@ -90,18 +90,21 @@ artifacts.
 ### <a name="local-server"></a> Running a Local Development Web Server
 
 To debug code, run end-to-end tests, and serve the docs, it is often useful to have a local
-HTTP server. For this purpose, we have made available a local web server based on Node.js.
+HTTP server. The end-to-end test server (a dependency-free Node.js script) serves the project
+directory and the end-to-end fixtures.
 
 1. To start the web server, run:
    ```shell
-   yarn grunt webserver
+   node test/e2e/tools/server.js
    ```
 
 2. To access the local server, enter the following URL into your web browser:
    ```text
    http://localhost:8000/
    ```
-   By default, it serves the contents of the AngularJS project directory.
+   It serves the contents of the AngularJS project directory. A fixture under
+   `test/e2e/fixtures/<name>/` is served at `http://localhost:8000/e2e/fixtures/<name>/`, using
+   the files in `build/`.
 
 3. To access the locally served docs, visit this URL:
    ```text
@@ -170,13 +173,17 @@ yarn grunt --help
 
 ### <a name="e2e-tests"></a> Running the End-to-end Test Suite
 
-AngularJS's end to end tests are run with Protractor. Simply run:
+AngularJS's end to end tests (`test/e2e/`) run with [Playwright](https://playwright.dev) against
+the files in `build/`. Build first, install the browsers once, then run the tests:
 
 ```shell
-yarn grunt test:e2e
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
 ```
 
-This will start the webserver and run the tests on Chrome.
+This starts the test server on port 8000 and runs the tests on Chromium, Firefox and WebKit.
+Add `--project=chromium` to run one browser.
 
 ## <a name="rules"></a> Coding Rules
 
