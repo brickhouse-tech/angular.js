@@ -37,6 +37,11 @@ module.exports = function(config, specificOptions) {
     // For more browsers on Sauce Labs see:
     // https://saucelabs.com/docs/platforms/webdriver
     customLaunchers: {
+      // GitHub's Ubuntu runners block the user namespaces Chrome's sandbox needs.
+      'ChromeHeadlessNoSandbox': {
+        base: 'ChromeHeadless',
+        flags: ['--no-sandbox']
+      },
       'SL_Chrome': {
         base: 'SauceLabs',
         browserName: 'chrome',

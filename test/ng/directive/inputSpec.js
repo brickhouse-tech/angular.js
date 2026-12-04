@@ -8,6 +8,11 @@ describe('input', function() {
   // UA sniffing to exclude Edge from some date input tests
   var isEdge = /\bEdge\//.test(window.navigator.userAgent);
 
+  // Newer browsers drop trailing zeros from the milliseconds when reading back a datetime-local value.
+  function expectDatetimeValue(inputElm, expected) {
+    expect([expected, expected.replace(/0+$/, '')]).toContain(inputElm.val());
+  }
+
   generateInputCompilerHelper(helper);
 
   beforeEach(inject(function(_$compile_, _$rootScope_, _$browser_, _$sniffer_) {
@@ -1263,7 +1268,7 @@ describe('input', function() {
         $rootScope.halfSecondToNextYear = new Date(2013, 11, 31, 23, 59, 59, 500);
       });
 
-      expect(inputElm.val()).toBe('2013-12-31T23:59:59.500');
+      expectDatetimeValue(inputElm, '2013-12-31T23:59:59.500');
     });
 
 
@@ -1477,7 +1482,7 @@ describe('input', function() {
       $rootScope.$apply(function() {
         $rootScope.time = new Date(1970, 0, 1, 15, 41, 50, 50);
       });
-      expect(inputElm.val()).toBe('1970-01-01T15:41:50.050');
+      expectDatetimeValue(inputElm, '1970-01-01T15:41:50.050');
     });
 
 
@@ -1490,13 +1495,13 @@ describe('input', function() {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 50, 500);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:50.500');
+      expectDatetimeValue(inputElm, '1970-01-01T15:41:50.500');
 
       $rootScope.$apply(function() {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 0, 500);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:00.500');
+      expectDatetimeValue(inputElm, '1970-01-01T15:41:00.500');
 
       $rootScope.$apply(function() {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 50, 0);
