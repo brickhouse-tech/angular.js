@@ -1,5 +1,9 @@
 'use strict';
 
+// Jasmine 6 rejects duplicate spec names while specs are being declared, before karma-jasmine
+// applies client.jasmine, so this has to run from the first helper every karma config loads.
+jasmine.getEnv().configure({forbidDuplicateNames: false});
+
 beforeEach(function() {
 
   function cssMatcher(presentClasses, absentClasses) {
@@ -51,7 +55,7 @@ beforeEach(function() {
 
   function MinErrMatcher(isNot, namespace, code, content, wording) {
     var codeRegex = new RegExp('^' + escapeRegexp('[' + namespace + ':' + code + ']'));
-    var contentRegex = angular.isUndefined(content) || jasmine.isA_('RegExp', content) ?
+    var contentRegex = angular.isUndefined(content) || content instanceof RegExp ?
         content : new RegExp(escapeRegexp(content));
 
     this.test = test;
@@ -83,6 +87,8 @@ beforeEach(function() {
       }
     }
   }
+
+  jasmine.addCustomEqualityTester(DOMTester);
 
   jasmine.addMatchers({
     toBeEmpty: cssMatcher('ng-empty', 'ng-not-empty'),
@@ -142,7 +148,7 @@ beforeEach(function() {
       }
     },
 
-    toEqual: function(util) {
+    toEqual: function(matchersUtil) {
       return {
         compare: function(actual, expected) {
           if (actual && actual.$$log) {
@@ -151,19 +157,19 @@ beforeEach(function() {
                 : actual.toArray();
           }
           return {
-            pass: util.equals(actual, expected, [DOMTester])
+            pass: matchersUtil.equals(actual, expected)
           };
         }
       };
     },
 
-    toEqualOneOf: function(util) {
+    toEqualOneOf: function(matchersUtil) {
       return {
         compare: function(actual) {
           var expectedArgs = Array.prototype.slice.call(arguments, 1);
           return {
             pass: expectedArgs.some(function(expected) {
-              return util.equals(actual, expected, [DOMTester]);
+              return matchersUtil.equals(actual, expected);
             })
           };
         }
@@ -178,7 +184,7 @@ beforeEach(function() {
       };
     },
 
-    toHaveBeenCalledOnce: function() {
+    toHaveBeenCalledOnce: function(matchersUtil) {
       return {
         compare: function(actual) {
           if (arguments.length > 1) {
@@ -187,7 +193,7 @@ beforeEach(function() {
           }
 
           if (!jasmine.isSpy(actual)) {
-            throw new Error('Expected a spy, but got ' + jasmine.pp(actual) + '.');
+            throw new Error('Expected a spy, but got ' + matchersUtil.pp(actual) + '.');
           }
 
           var count = actual.calls.count();
@@ -220,7 +226,7 @@ beforeEach(function() {
       };
     },
 
-    toHaveBeenCalledOnceWith: function(util, customEqualityTesters) {
+    toHaveBeenCalledOnceWith: function(matchersUtil) {
       return {
         compare: generateCompare(false),
         negativeCompare: generateCompare(true)
@@ -229,19 +235,19 @@ beforeEach(function() {
       function generateCompare(isNot) {
         return function(actual) {
           if (!jasmine.isSpy(actual)) {
-            throw new Error('Expected a spy, but got ' + jasmine.pp(actual) + '.');
+            throw new Error('Expected a spy, but got ' + matchersUtil.pp(actual) + '.');
           }
 
           var expectedArgs = Array.prototype.slice.call(arguments, 1);
           var actualCount = actual.calls.count();
           var actualArgs = actualCount && actual.calls.argsFor(0);
 
-          var pass = (actualCount === 1) && util.equals(actualArgs, expectedArgs);
+          var pass = (actualCount === 1) && matchersUtil.equals(actualArgs, expectedArgs);
           if (isNot) pass = !pass;
 
           var message = function() {
             var msg = 'Expected spy ' + actual.and.identity() + (isNot ? ' not ' : ' ') +
-                      'to have been called once with ' + jasmine.pp(expectedArgs) + ', but ';
+                      'to have been called once with ' + matchersUtil.pp(expectedArgs) + ', but ';
 
             if (isNot) {
               msg += 'it was.';
@@ -251,7 +257,7 @@ beforeEach(function() {
                   msg += 'it was never called.';
                   break;
                 case 1:
-                  msg += 'it was called with ' + jasmine.pp(actualArgs) + '.';
+                  msg += 'it was called with ' + matchersUtil.pp(actualArgs) + '.';
                   break;
                 default:
                   msg += 'it was called ' + actualCount + ' times.';

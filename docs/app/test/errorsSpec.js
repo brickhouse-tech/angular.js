@@ -9,7 +9,7 @@ describe('errors', function() {
   beforeEach(module('errors'));
 
 
-  describe('errorDisplay', function() {
+  describe('errorLinkFilter', function() {
     var $sanitize;
     var errorLinkFilter;
 

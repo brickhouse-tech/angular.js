@@ -11,6 +11,13 @@ module.exports = function(config) {
     browserDisconnectTolerance: 2,
     browserNoActivityTimeout: 30000,
     reporters: ['dots'],
+    client: {
+      jasmine: {
+        // Jasmine 3+ shuffles specs by default. Many specs here (sharedInjector, ngMock $inject
+        // clean-up, $q) depend on declaration order, which Jasmine 2 always used.
+        random: false
+      }
+    },
     specReporter: {
       maxLogLines: 5,             // limit number of lines logged per test
       suppressErrorSummary: true, // do not print error summary
