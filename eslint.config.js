@@ -222,6 +222,7 @@ module.exports = [
       '*.min.js',
       '*.map',
       'tmp/**',
+      'cache/**',
 
       'docs/app/assets/js/angular-bootstrap/**',
       'docs/config/templates/**',

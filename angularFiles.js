@@ -295,7 +295,7 @@ var angularFiles = {
     .concat(angularFiles.karmaJquery)
     .map(function(path) {
       if (path.startsWith('node_modules/jquery')) {
-        return path.replace(/^node_modules\/jquery/, 'node_modules/jquery-' + jQueryVersion);
+        return path.replace(/^node_modules\/jquery/, 'cache/test-deps/jquery-' + jQueryVersion);
       }
       return path;
     });

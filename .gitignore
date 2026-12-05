@@ -23,4 +23,5 @@ npm-debug.log
 *.stackdump
 
 /test-results/
+/cache/
 /playwright-report/
