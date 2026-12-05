@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.16](https://github.com/brickhouse-tech/angular.js/compare/v1.10.15...v1.10.16) (2026-12-05)
+
 ## [1.10.15](https://github.com/brickhouse-tech/angular.js/compare/v1.10.14...v1.10.15) (2026-12-05)
 
 ### Bug Fixes
