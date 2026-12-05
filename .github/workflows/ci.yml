@@ -7,6 +7,16 @@ on:
   pull_request:
   # auto-release.yml waits on this workflow for the tagged ref.
   workflow_call:
+  # Firefox and WebKit run weekly (and on demand); every other event runs Chromium only.
+  # GitHub runs scheduled workflows on the default branch only.
+  schedule:
+    - cron: '17 7 * * 1'
+  workflow_dispatch:
+
+# Browsers for the unit and e2e jobs. A workflow_call run sees its caller's event (push), so
+# auto-release gets Chromium only too.
+env:
+  BROWSERS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'chromium firefox webkit' || 'chromium' }}
 
 jobs:
   build-and-test:
@@ -100,18 +110,24 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'all' || 'chromium' }}
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: |
+          read -ra browsers <<< "$BROWSERS"
+          npx playwright install --with-deps "${browsers[@]}"
 
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium firefox webkit
+        run: |
+          read -ra browsers <<< "$BROWSERS"
+          npx playwright install-deps "${browsers[@]}"
 
-      - name: E2E tests (Chromium, Firefox, WebKit)
-        run: npm run test:e2e
+      - name: E2E tests (${{ env.BROWSERS }})
+        run: |
+          read -ra browsers <<< "$BROWSERS"
+          npm run test:e2e -- "${browsers[@]/#/--project=}"
 
       - name: Upload Playwright traces
         if: failure()
@@ -168,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["chromium", "firefox", "webkit"]' || '["chromium"]') }}
     steps:
       - uses: actions/checkout@v4
 
