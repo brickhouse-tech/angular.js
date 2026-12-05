@@ -2,22 +2,26 @@
 'use strict';
 
 var Q  = require('q'),
-    qfs  = require('q-io/fs'),
+    fs  = require('fs'),
     closureI18nExtractor = require('./closureI18nExtractor.js'),
     localeInfo = {};
 
 
 var NG_LOCALE_DIR = __dirname + '/../../src/ngLocale/';
 
+function read(file) {
+  return Q.resolve(fs.promises.readFile(file, 'utf8'));
+}
+
 
 function readSymbols() {
   console.log('Processing currency and number symbols ...');
-  var numericStagePromise = qfs.read(__dirname + '/../closure/currencySymbols.js', 'b')
+  var numericStagePromise = read(__dirname + '/../closure/currencySymbols.js')
     .then(function(content) {
       var currencySymbols = closureI18nExtractor.extractCurrencySymbols(content);
-      return qfs.read(__dirname + '/../closure/numberSymbols.js', 'b').then(function(content) {
+      return read(__dirname + '/../closure/numberSymbols.js').then(function(content) {
           var numberSymbols = content;
-          return qfs.read(__dirname + '/../closure/numberSymbolsExt.js', 'b')
+          return read(__dirname + '/../closure/numberSymbolsExt.js')
             .then(function(content) {
               numberSymbols += content;
               return closureI18nExtractor.extractNumberSymbols(numberSymbols, localeInfo, currencySymbols);
@@ -26,10 +30,10 @@ function readSymbols() {
       });
 
   console.log('Processing datetime symbols ...');
-  var datetimeStagePromise = qfs.read(__dirname + '/../closure/datetimeSymbols.js', 'b')
+  var datetimeStagePromise = read(__dirname + '/../closure/datetimeSymbols.js')
       .then(function(content) {
         closureI18nExtractor.extractDateTimeSymbols(content, localeInfo);
-        return qfs.read(__dirname + '/../closure/datetimeSymbolsExt.js', 'b').then(function(content) {
+        return read(__dirname + '/../closure/datetimeSymbolsExt.js').then(function(content) {
             closureI18nExtractor.extractDateTimeSymbols(content, localeInfo);
         });
     });
@@ -39,7 +43,7 @@ function readSymbols() {
 
 function extractPlurals() {
   console.log('Extracting Plurals ...');
-  return qfs.read(__dirname + '/../closure/pluralRules.js').then(function(content) {
+  return read(__dirname + '/../closure/pluralRules.js').then(function(content) {
     closureI18nExtractor.pluralExtractor(content, localeInfo);
   });
 }
@@ -73,7 +77,7 @@ function writeLocaleFiles() {
     var correctedLocaleId = closureI18nExtractor.correctedLocaleId(localeID);
     var filename = NG_LOCALE_DIR + 'angular-locale_' + correctedLocaleId + '.js';
     console.log('Writing ' + filename);
-    return qfs.write(filename, content)
+    return Q.resolve(fs.promises.writeFile(filename, content))
         .then(function() {
           console.log('Wrote ' + filename);
           ++num_files;
@@ -87,10 +91,9 @@ function writeLocaleFiles() {
 * @param folder {string} name of the folder to be made
 */
 function createFolder(folder) {
-  return qfs.isDirectory(folder).then(function(isDir) {
-    if (!isDir) return qfs.makeDirectory(folder).then(function() {
-      console.log('Created directory %j', folder);
-    });
+  if (fs.existsSync(folder)) return Q.resolve();
+  return Q.resolve(fs.promises.mkdir(folder)).then(function() {
+    console.log('Created directory %j', folder);
   });
 }
 
