@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.15](https://github.com/brickhouse-tech/angular.js/compare/v1.10.14...v1.10.15) (2026-12-05)
+
+### Bug Fixes
+
+* **i18n:** fail closureSlurper when writing a locale throws ([9d2bdcf](https://github.com/brickhouse-tech/angular.js/commit/9d2bdcfeb259a0ed0a473238f825e89d4f8e553a))
+
 ## [1.10.14](https://github.com/brickhouse-tech/angular.js/compare/v1.10.13...v1.10.14) (2026-12-04)
 
 ### Bug Fixes
