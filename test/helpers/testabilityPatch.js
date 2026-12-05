@@ -301,12 +301,12 @@ function trace(name) {
   window.dump(new Error(name).stack);
 }
 
-var karmaDump = window.dump || function() {
+var consoleDump = function() {
   window.console.log.apply(window.console, arguments);
 };
 
 window.dump = function() {
-  karmaDump.apply(undefined, Array.prototype.map.call(arguments, function(arg) {
+  consoleDump.apply(undefined, Array.prototype.map.call(arguments, function(arg) {
     return angular.mock.dump(arg);
   }));
 };

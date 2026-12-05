@@ -21,3 +21,6 @@ npm-debug.log
 .vscode
 *.log
 *.stackdump
+
+/test-results/
+/playwright-report/

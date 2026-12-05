@@ -370,7 +370,7 @@ describe('injector', function() {
       expect(annotate(fn)).toBe(fn.$inject);
       expect(annotate(function() {})).toEqual([]);
       expect(annotate(function() {})).toEqual([]);
-      /* eslint-disable space-before-function-paren, no-multi-spaces */
+      /* eslint-disable @stylistic/space-before-function-paren, @stylistic/no-multi-spaces */
       expect(annotate(function  () {})).toEqual([]);
       expect(annotate(function /* */ () {})).toEqual([]);
       /* eslint-enable */
@@ -379,7 +379,7 @@ describe('injector', function() {
 
     it('should create $inject', function() {
       var extraParams = angular.noop;
-      /* eslint-disable space-before-function-paren */
+      /* eslint-disable @stylistic/space-before-function-paren */
       // keep the multi-line to make sure we can handle it
       function $f_n0 /*
           */(

@@ -1,31 +1,28 @@
 'use strict';
 
-describe('ngRoute promises', function() {
-  beforeEach(function() {
-    loadFixture('ng-route-promise');
+var {test, expect} = require('@playwright/test');
+var {isStableWithin, loadFixture, setLocation} = require('./helpers');
+
+// The routes resolve after 3 x 250ms redirects plus a 2000ms data promise. These tests check
+// that `whenStable()` (what Protractor's waitForAngular used) waits for all of it, so every
+// assertion reads the DOM once instead of polling.
+test.describe('ngRoute promises', function() {
+  test('should wait for route promises', async function({page}) {
+    await loadFixture(page, 'ng-route-promise');
+    expect(await page.locator('li').count()).toBe(5);
   });
 
-  it('should wait for route promises', function() {
-    expect(element.all(by.tagName('li')).count()).toBe(5);
+  test('should time out if the promise takes long enough', async function({page}) {
+    await page.goto('/e2e/fixtures/ng-route-promise/');
+    await page.waitForFunction(function() {
+      return window.angular && window.angular.element(document.body).injector();
+    });
+    expect(await isStableWithin(page, 1000)).toBe(false);
   });
 
-  it('should time out if the promise takes long enough', function(done) {
-    // Don't try this at home kids, I'm a protractor dev
-    browser.manage().timeouts().setScriptTimeout(1000);
-    browser.waitForAngular().then(function() {
-      fail('waitForAngular() should have timed out, but didn\'t');
-    }, done);
-  });
-
-  it('should wait for route promises when navigating to another route', function() {
-    browser.setLocation('/foo2');
-    expect(element(by.tagName('body')).getText()).toBe('5');
-  });
-
-  afterEach(function(done) {
-    // Restore old timeout limit
-    browser.getProcessedConfig().then(function(config) {
-      return browser.manage().timeouts().setScriptTimeout(config.allScriptsTimeout);
-    }).then(done);
+  test('should wait for route promises when navigating to another route', async function({page}) {
+    await loadFixture(page, 'ng-route-promise');
+    await setLocation(page, '/foo2');
+    expect(await page.locator('body').innerText()).toBe('5');
   });
 });

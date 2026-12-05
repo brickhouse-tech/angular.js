@@ -1,14 +1,10 @@
 'use strict';
 
-var serveFavicon = require('serve-favicon');
-var serveStatic = require('serve-static');
-var serveIndex = require('serve-index');
 var files = require('./angularFiles').files;
 var mergeFilesFor = require('./angularFiles').mergeFilesFor;
 var util = require('./lib/grunt/utils.js');
 var versionInfo = require('./lib/versions/version-info');
 var path = require('path');
-var e2e = require('./test/e2e/tools');
 
 var semver = require('semver');
 var exec = require('shelljs').exec;
@@ -48,101 +44,32 @@ module.exports = function(grunt) {
   //config
   grunt.initConfig({
     NG_VERSION: NG_VERSION,
-    connect: {
-      devserver: {
-        options: {
-          port: 8000,
-          hostname: '0.0.0.0',
-          base: '.',
-          keepalive: true,
-          middleware: function(connect, options) {
-            var base = Array.isArray(options.base) ? options.base[options.base.length - 1] : options.base;
-            return [
-              util.conditionalCsp(),
-              util.rewrite(),
-              e2e.middleware(),
-              serveFavicon('images/favicon.ico'),
-              serveStatic(base),
-              serveIndex(base)
-            ];
-          }
-        }
-      },
-      testserver: {
-        options: {
-          // We start the webserver as a separate process from the E2E tests
-          port: 8000,
-          hostname: '0.0.0.0',
-          middleware: function(connect, options) {
-            var base = Array.isArray(options.base) ? options.base[options.base.length - 1] : options.base;
-            return [
-              function(req, resp, next) {
-                // cache GET requests to speed up tests
-                if (req.method === 'GET') {
-                  resp.setHeader('Cache-control', 'public, max-age=3600');
-                }
-
-                next();
-              },
-              util.conditionalCsp(),
-              e2e.middleware(),
-              serveFavicon('images/favicon.ico'),
-              serveStatic(base)
-            ];
-          }
-        }
-      }
-    },
-
-
+    // Unit-test suites, defined in scripts/unit/suites.js.
     tests: {
-      jqlite: 'karma-jqlite.conf.js',
-      jquery: 'karma-jquery.conf.js',
-      'jquery-2.2': 'karma-jquery-2.2.conf.js',
-      'jquery-2.1': 'karma-jquery-2.1.conf.js',
-      docs: 'karma-docs.conf.js',
-      modules: 'karma-modules.conf.js',
-      'modules-ngAnimate': 'karma-modules-ngAnimate.conf.js',
-      'modules-ngMock': 'karma-modules-ngMock.conf.js'
+      jqlite: 'jqlite',
+      jquery: 'jquery',
+      'jquery-2.2': 'jquery-2.2',
+      'jquery-2.1': 'jquery-2.1',
+      docs: 'docs',
+      modules: 'modules',
+      'modules-ngAnimate': 'modules-ngAnimate',
+      'modules-ngMock': 'modules-ngMock'
     },
 
 
     autotest: {
-      jqlite: 'karma-jqlite.conf.js',
-      jquery: 'karma-jquery.conf.js',
-      'jquery-2.2': 'karma-jquery-2.2.conf.js',
-      'jquery-2.1': 'karma-jquery-2.1.conf.js',
-      modules: 'karma-modules.conf.js',
-      docs: 'karma-docs.conf.js'
-    },
-
-
-    protractor: {
-      normal: 'protractor-conf.js'
+      jqlite: 'jqlite',
+      jquery: 'jquery',
+      'jquery-2.2': 'jquery-2.2',
+      'jquery-2.1': 'jquery-2.1',
+      modules: 'modules',
+      docs: 'docs'
     },
 
 
     clean: {
       build: ['build'],
       tmp: ['tmp']
-    },
-
-    eslint: {
-      all: {
-        src: [
-          '*.js',
-          'docs/**/*.js',
-          'lib/**/*.js',
-          'src/**/*.js',
-          'test/**/*.js',
-          'i18n/**/*.js',
-          '!docs/app/assets/js/angular-bootstrap/**',
-          '!docs/config/templates/**',
-          '!src/angular.bind.js',
-          '!i18n/closure/**',
-          '!src/ngParseExt/ucd.js'
-        ]
-      }
     },
 
     build: {
@@ -344,43 +271,34 @@ module.exports = function(grunt) {
   });
 
   //alias tasks
-  grunt.registerTask('test', 'Run unit, docs and e2e tests with Karma', [
-    'eslint',
+  grunt.registerTask('test', 'Run unit and docs tests', [
     'package',
     'test:unit',
     'test:promises-aplus',
-    'tests:docs',
-    'test:protractor'
+    'tests:docs'
   ]);
-  grunt.registerTask('test:jqlite', 'Run the unit tests with Karma' , ['tests:jqlite']);
-  grunt.registerTask('test:jquery', 'Run the jQuery (latest) unit tests with Karma', ['tests:jquery']);
-  grunt.registerTask('test:jquery-2.2', 'Run the jQuery 2.2 unit tests with Karma', ['tests:jquery-2.2']);
-  grunt.registerTask('test:jquery-2.1', 'Run the jQuery 2.1 unit tests with Karma', ['tests:jquery-2.1']);
-  grunt.registerTask('test:modules', 'Run the Karma module tests with Karma', [
+  grunt.registerTask('test:jqlite', 'Run the unit tests' , ['tests:jqlite']);
+  grunt.registerTask('test:jquery', 'Run the jQuery (latest) unit tests', ['tests:jquery']);
+  grunt.registerTask('test:jquery-2.2', 'Run the jQuery 2.2 unit tests', ['tests:jquery-2.2']);
+  grunt.registerTask('test:jquery-2.1', 'Run the jQuery 2.1 unit tests', ['tests:jquery-2.1']);
+  grunt.registerTask('test:modules', 'Run the module tests', [
     'build',
     'tests:modules',
     'tests:modules-ngAnimate',
     'tests:modules-ngMock'
   ]);
-  grunt.registerTask('test:docs', 'Run the doc-page tests with Karma', ['package', 'tests:docs']);
-  grunt.registerTask('test:unit', 'Run unit, jQuery and Karma module tests with Karma', [
+  grunt.registerTask('test:docs', 'Run the doc-page tests', ['package', 'tests:docs']);
+  grunt.registerTask('test:unit', 'Run unit, jQuery and module tests', [
     'test:jqlite',
     'test:jquery',
     'test:jquery-2.2',
     'test:jquery-2.1',
     'test:modules'
   ]);
-  grunt.registerTask('test:protractor', 'Run the end to end tests with Protractor and keep a test server running in the background', [
-    'webdriver',
-    'connect:testserver',
-    'protractor:normal'
-  ]);
-  grunt.registerTask('test:e2e', 'Alias for test:protractor', ['test:protractor']);
   grunt.registerTask('test:promises-aplus',[
     'build:promises-aplus-adapter',
     'shell:promises-aplus-tests'
   ]);
-  grunt.registerTask('webserver', ['connect:devserver']);
   grunt.registerTask('package', [
     'validate-angular-files',
     'clean',
@@ -393,8 +311,7 @@ module.exports = function(grunt) {
   ]);
   grunt.registerTask('ci-checks', [
     'ddescribe-iit',
-    'merge-conflict',
-    'eslint'
+    'merge-conflict'
   ]);
   grunt.registerTask('default', ['package']);
 };

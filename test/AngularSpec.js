@@ -957,9 +957,15 @@ describe('angular', function() {
     }));
 
     it('should compare Window instances only by identity', function() {
-      expect(equals(window, window)).toBe(true);
-      expect(equals(window, window.parent)).toBe(false);
-      expect(equals(window, undefined)).toBe(false);
+      var iframe = document.createElement('iframe');
+      document.body.appendChild(iframe);
+      try {
+        expect(equals(window, window)).toBe(true);
+        expect(equals(window, iframe.contentWindow)).toBe(false);
+        expect(equals(window, undefined)).toBe(false);
+      } finally {
+        iframe.parentNode.removeChild(iframe);
+      }
     });
 
     it('should compare dates', function() {
@@ -1803,7 +1809,13 @@ describe('angular', function() {
             protocol = 'browserext:';  // Upcoming standard scheme.
           }
 
-          it('should bootstrap for same-origin documents', function() {
+          // Playwright's WebKit build (unlike Safari) gives every extension URL an opaque `null`
+          // origin, so no extension document can be same-origin with an extension script there.
+          var link = window.document.createElement('a');
+          link.href = protocol + '//something';
+          var itIfExtensionOrigins = link.origin === 'null' ? xit : it;
+
+          itIfExtensionOrigins('should bootstrap for same-origin documents', function() {
             expect(allowAutoBootstrap(createFakeDoc({src: protocol + '//something'}, protocol))).toBe(true);
           });
 

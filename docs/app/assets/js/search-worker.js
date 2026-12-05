@@ -1,6 +1,5 @@
 'use strict';
 
-/* eslint-env worker */
 /* global importScripts, lunr */
 
 // Load up the lunr library

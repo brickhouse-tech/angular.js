@@ -1,21 +1,25 @@
 'use strict';
 
+var {test, expect} = require('@playwright/test');
+var {loadFixture} = require('./helpers');
+
 // Sample E2E test:
-describe('Sample', function() {
-  beforeEach(function() {
-    loadFixture('sample');
+test.describe('Sample', function() {
+  test.beforeEach(async function({page}) {
+    await loadFixture(page, 'sample');
   });
 
-  it('should have the interpolated text', function() {
-    expect(element(by.binding('text')).getText()).toBe('Hello, world!');
+  test('should have the interpolated text', async function({page}) {
+    await expect(page.locator('p')).toHaveText('Hello, world!');
   });
 
-  it('should insert the ng-cloak styles', function() {
-    browser.executeScript(`
+  test('should insert the ng-cloak styles', async function({page}) {
+    var display = await page.evaluate(function() {
       var span = document.createElement('span');
       span.className = 'ng-cloak foo';
       document.body.appendChild(span);
-    `);
-    expect(element(by.className('foo')).isDisplayed()).toBe(false);
+      return window.getComputedStyle(span).display;
+    });
+    expect(display).toBe('none');
   });
 });

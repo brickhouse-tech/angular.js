@@ -30,3 +30,10 @@ angular
     $rootScope.afterReadyMethod = afterReadyMethod;
     $rootScope.afterReadyMethodSync = afterReadyMethodSync;
   });
+
+// Bootstrap manually from a ready callback registered after the ones above, so that the
+// run block sees their results. (With `ng-app`, AngularJS's own ready callback is
+// registered first, when angular.js loads.)
+angular.element(function() {
+  angular.bootstrap(window.document, ['test']);
+});

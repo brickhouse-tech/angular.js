@@ -61,7 +61,7 @@ function writeLocaleFiles() {
     var nextPromise;
     if (localeIds.length) {
       nextPromise = process(localeIds.pop()) || Q.when();
-      nextPromise.then(loop, result.reject);
+      nextPromise.then(loop).then(null, result.reject);
     } else {
       result.resolve(num_files);
     }

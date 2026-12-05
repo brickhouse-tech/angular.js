@@ -28,6 +28,13 @@ jobs:
       - name: Build angular.js
         run: npm run build
 
+      - name: Upload build for e2e
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: build/
+          retention-days: 1
+
       - name: Verify built files exist
         run: |
           test -f angular.js || (echo "angular.js missing!" && exit 1)
@@ -41,19 +48,153 @@ jobs:
           grep -q "angular.js" /tmp/pack-output.txt || (echo "angular.js not in package!" && exit 1)
           echo "✓ Package contents verified"
 
-      - name: Unit tests (Karma, headless Chrome)
-        run: npm run test:unit
-
       - name: Security advisories (PoC per advisory vs build and upstream 1.8.3)
         run: npm run test:security
 
       - name: Promises/A+ compliance ($q)
         run: npm test
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint
+        run: npm run lint
+
+  e2e:
+    name: e2e (Playwright)
+    needs: [build-and-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: build/
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium firefox webkit
+
+      - name: E2E tests (Chromium, Firefox, WebKit)
+        run: npm run test:e2e
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+
+  # i18n generator specs. On pull requests they run only when the diff touches
+  # the generator, its output, or package.json (the spec runner is a devDep);
+  # the job still succeeds when skipped so `gate` stays green.
+  i18n:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for i18n changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif grep -qE '^(i18n/|src/ngLocale/|src/ngParseExt/ucd\.js$|package(-lock)?\.json$)' < <(git diff --name-only "$BASE_SHA" HEAD); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No i18n changes; skipping specs."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: npm install
+
+      - name: i18n specs
+        if: steps.changes.outputs.run == 'true'
+        run: npm run test-i18n && npm run test-i18n-ucd
+
+  unit:
+    name: unit (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build angular.js
+        run: npm run build
+
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Unit tests (jasmine-browser-runner, headless ${{ matrix.browser }})
+        run: npm run test:unit
+        env:
+          TEST_BROWSERS: ${{ matrix.browser }}
+
   # Aggregate gate — single stable required check `gate` (see brickhouse-tech/github-ops).
   gate:
     name: gate
-    needs: [build-and-test]
+    needs: [build-and-test, lint, e2e, i18n, unit]
     runs-on: ubuntu-latest
     if: always()
     steps:

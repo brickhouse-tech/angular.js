@@ -90,18 +90,21 @@ artifacts.
 ### <a name="local-server"></a> Running a Local Development Web Server
 
 To debug code, run end-to-end tests, and serve the docs, it is often useful to have a local
-HTTP server. For this purpose, we have made available a local web server based on Node.js.
+HTTP server. The end-to-end test server (a dependency-free Node.js script) serves the project
+directory and the end-to-end fixtures.
 
 1. To start the web server, run:
    ```shell
-   yarn grunt webserver
+   node test/e2e/tools/server.js
    ```
 
 2. To access the local server, enter the following URL into your web browser:
    ```text
    http://localhost:8000/
    ```
-   By default, it serves the contents of the AngularJS project directory.
+   It serves the contents of the AngularJS project directory. A fixture under
+   `test/e2e/fixtures/<name>/` is served at `http://localhost:8000/e2e/fixtures/<name>/`, using
+   the files in `build/`.
 
 3. To access the locally served docs, visit this URL:
    ```text
@@ -112,53 +115,37 @@ HTTP server. For this purpose, we have made available a local web server based o
 
 ### <a name="unit-tests"></a> Running the Unit Test Suite
 
-We write unit and integration tests with Jasmine and execute them with Karma. To run all of the
-tests once on Chrome run:
+We write unit and integration tests with Jasmine and run them in real browsers with
+[jasmine-browser-runner][jasmine-browser-runner], driven by [Playwright][playwright]. Install the
+browsers once, build, then run every suite headless on Chromium:
 
 ```shell
-yarn grunt test:unit
+npx playwright install chromium firefox webkit
+npm run build
+npm run test:unit
 ```
 
-To run the tests on other browsers use the command line flag:
+To run on other browsers, list them in `TEST_BROWSERS` (`chromium`, `firefox`, `webkit`):
 
 ```shell
-yarn grunt test:unit --browsers=Chrome,Firefox
+TEST_BROWSERS=chromium,firefox,webkit npm run test:unit
 ```
 
-**Note:** there should be _no spaces between browsers_. `Chrome, Firefox` is INVALID.
-
-If you have a Saucelabs or Browserstack account, you can also run the unit tests on these services
-via our pre-defined customLaunchers. See the [karma config file](/karma-shared.conf.js) for all pre-configured browsers.
-
-For example, to run the whole unit test suite on selected browsers:
+To run only some suites, name them (see `scripts/unit/suites.js`; the file lists come from
+`angularFiles.js`):
 
 ```shell
-# Browserstack
-yarn grunt test:unit --browsers=BS_Chrome,BS_Firefox,BS_Safari,BS_IE_9,BS_IE_10,BS_IE_11,BS_EDGE,BS_iOS_10
-# Saucelabs
-yarn grunt test:unit --browsers=SL_Chrome,SL_Firefox,SL_Safari,SL_IE_9,SL_IE_10,SL_IE_11,SL_EDGE,SL_iOS_10
+node scripts/unit/run.js jqlite modules --browsers=firefox
 ```
 
-Running these commands requires you to set up [Karma Browserstack][karma-browserstack] or
-[Karma-Saucelabs][karma-saucelabs], respectively.
+To debug in a browser of your choice, serve a suite and open http://localhost:8888 (reload the page
+to re-run the specs):
 
-During development, however, it's more productive to continuously run unit tests every time the
-source or test files change. To execute tests in this mode run:
+```shell
+node scripts/unit/run.js --serve=jqlite
+```
 
-1. To start the Karma server, capture Chrome browser and run unit tests, run:
-
-   ```shell
-   yarn grunt autotest
-   ```
-
-2. To capture more browsers, open this URL in the desired browser (URL might be different if you
-   have multiple instance of Karma running, read Karma's console output for the correct URL):
-
-   ```text
-   http://localhost:9876/
-   ```
-
-3. To re-run tests just change any source or test file.
+The Grunt tasks `yarn grunt test:unit` and `yarn grunt autotest:jqlite` call the same runner.
 
 
 To learn more about all of the preconfigured Grunt tasks run:
@@ -170,13 +157,17 @@ yarn grunt --help
 
 ### <a name="e2e-tests"></a> Running the End-to-end Test Suite
 
-AngularJS's end to end tests are run with Protractor. Simply run:
+AngularJS's end to end tests (`test/e2e/`) run with [Playwright](https://playwright.dev) against
+the files in `build/`. Build first, install the browsers once, then run the tests:
 
 ```shell
-yarn grunt test:e2e
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
 ```
 
-This will start the webserver and run the tests on Chrome.
+This starts the test server on port 8000 and runs the tests on Chromium, Firefox and WebKit.
+Add `--project=chromium` to run one browser.
 
 ## <a name="rules"></a> Coding Rules
 
@@ -482,7 +473,7 @@ You can see an example of a well-defined example [in the `ngRepeat` documentatio
 [github-issues]: https://github.com/angular/angular.js/issues
 [github]: https://github.com/angular/angular.js
 [js-style-guide]: https://google.github.io/styleguide/javascriptguide.xml
-[karma-browserstack]: https://github.com/karma-runner/karma-browserstack-launcher
-[karma-saucelabs]: https://github.com/karma-runner/karma-sauce-launcher
+[jasmine-browser-runner]: https://github.com/jasmine/jasmine-browser-runner
+[playwright]: https://playwright.dev
 [unit-testing]: https://docs.angularjs.org/guide/unit-testing
 [yarn-install]: https://yarnpkg.com/en/docs/install

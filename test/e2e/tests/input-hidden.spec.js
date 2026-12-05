@@ -1,85 +1,75 @@
 'use strict';
 
-describe('hidden thingy', function() {
-  it('should pass', function() {
+var {test, expect} = require('@playwright/test');
+var {loadFixture, waitForAngular} = require('./helpers');
 
-    loadFixture('input-hidden');
-    expect(element(by.css('input')).getAttribute('value')).toEqual('');
+test.describe('hidden thingy', function() {
+  test('should pass', async function({page}) {
+    await loadFixture(page, 'input-hidden');
+    expect(await page.locator('input').inputValue()).toBe('');
 
-    element(by.css('button')).click();
-    expect(element(by.css('input')).getAttribute('value')).toEqual('{{ 7 * 6 }}');
+    await page.locator('button').click();
+    expect(await page.locator('input').inputValue()).toBe('{{ 7 * 6 }}');
 
-    loadFixture('sample');
-    browser.driver.executeScript('history.back()');
-    var expectedValue = browser.params.browser === 'safari' ? '{{ 7 * 6 }}' : '';
-    expect(element(by.css('input')).getAttribute('value')).toEqual(expectedValue);
+    await loadFixture(page, 'sample');
+    await page.goBack();
+    await waitForAngular(page);
+    expect(await page.locator('input').inputValue()).toBe('');
   });
 
-  it('should prevent browser autofill on browser.refresh', function() {
+  test('should prevent browser autofill on browser.refresh', async function({page}) {
+    await loadAndType(page);
 
-    loadFixture('back2dom');
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('');
-
-    element(by.css('textarea')).sendKeys('{{ internalFn() }}');
-
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
-
-    browser.refresh();
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
+    await page.reload();
+    await waitForAngular(page);
+    expect(await bodyClass(page)).toBe('');
   });
 
-  it('should prevent browser autofill on location.reload', function() {
+  test('should prevent browser autofill on location.reload', async function({page}) {
+    await loadAndType(page);
 
-    loadFixture('back2dom');
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('');
-
-    element(by.css('textarea')).sendKeys('{{ internalFn() }}');
-
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
-
-    browser.driver.executeScript('location.reload()');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.evaluate(function() { window.setTimeout(function() { window.location.reload(); }); })
+    ]);
+    await waitForAngular(page);
+    expect(await bodyClass(page)).toBe('');
   });
 
-  it('should prevent browser autofill on history.back', function() {
+  test('should prevent browser autofill on history.back', async function({page}) {
+    await loadAndType(page);
 
-    loadFixture('back2dom');
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('');
-
-    element(by.css('textarea')).sendKeys('{{ internalFn() }}');
-
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
-
-    loadFixture('sample');
-
-    browser.driver.executeScript('history.back()');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
+    await loadFixture(page, 'sample');
+    await page.goBack();
+    await waitForAngular(page);
+    expect(await bodyClass(page)).toBe('');
   });
 
-  it('should prevent browser autofill on history.forward', function() {
+  test('should prevent browser autofill on history.forward', async function({page}) {
+    await loadFixture(page, 'sample');
+    await loadAndType(page);
 
-    loadFixture('sample');
-    loadFixture('back2dom');
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('');
-
-    element(by.css('textarea')).sendKeys('{{ internalFn() }}');
-
-    expect(element(by.css('#input1')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('#input2')).getAttribute('value')).toEqual('{{ internalFn() }}');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
-
-    browser.driver.executeScript('history.back()');
-    browser.driver.executeScript('history.forward()');
-    expect(element(by.css('body')).getAttribute('class')).toBe('');
+    await page.goBack();
+    await page.goForward();
+    await waitForAngular(page);
+    expect(await bodyClass(page)).toBe('');
   });
+
+
+  // Helpers
+  async function loadAndType(page) {
+    await loadFixture(page, 'back2dom');
+    expect(await page.locator('#input1').inputValue()).toBe('');
+    expect(await page.locator('#input2').inputValue()).toBe('');
+
+    await page.locator('textarea').pressSequentially('{{ internalFn() }}');
+
+    expect(await page.locator('#input1').inputValue()).toBe('{{ internalFn() }}');
+    expect(await page.locator('#input2').inputValue()).toBe('{{ internalFn() }}');
+    expect(await bodyClass(page)).toBe('');
+  }
+
+  function bodyClass(page) {
+    return page.evaluate(function() { return document.body.className; });
+  }
 });
