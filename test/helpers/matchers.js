@@ -1,9 +1,5 @@
 'use strict';
 
-// Jasmine 6 rejects duplicate spec names while specs are being declared, before karma-jasmine
-// applies client.jasmine, so this has to run from the first helper every karma config loads.
-jasmine.getEnv().configure({forbidDuplicateNames: false});
-
 beforeEach(function() {
 
   function cssMatcher(presentClasses, absentClasses) {

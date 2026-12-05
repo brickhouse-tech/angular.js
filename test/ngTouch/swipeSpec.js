@@ -85,16 +85,17 @@ describe('$swipe', function() {
 
   // Wrapper to abstract over using touch events or mouse events.
   function swipeTests(description, restrictBrowsers, startEvent, moveEvent, endEvent) {
-    describe('$swipe with ' + description + ' events', function() {
-      if (restrictBrowsers) {
-        // TODO(braden): Once we have other touch-friendly browsers on CI, allow them here.
-        // Currently Firefox and IE refuse to fire touch events.
-        // Enable iPhone for manual testing.
-        if (!/chrome|iphone/i.test(window.navigator.userAgent)) {
-          return;
-        }
+    if (restrictBrowsers) {
+      // TODO(braden): Once we have other touch-friendly browsers on CI, allow them here.
+      // Currently Firefox and IE refuse to fire touch events.
+      // Enable iPhone for manual testing.
+      // Checked outside the describe: Jasmine rejects an empty describe.
+      if (!/chrome|iphone/i.test(window.navigator.userAgent)) {
+        return;
       }
+    }
 
+    describe('$swipe with ' + description + ' events', function() {
       it('should trigger the "start" event', inject(function($swipe) {
         $swipe.bind(element, events);
 

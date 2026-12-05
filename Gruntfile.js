@@ -44,25 +44,26 @@ module.exports = function(grunt) {
   //config
   grunt.initConfig({
     NG_VERSION: NG_VERSION,
+    // Unit-test suites, defined in scripts/unit/suites.js.
     tests: {
-      jqlite: 'karma-jqlite.conf.js',
-      jquery: 'karma-jquery.conf.js',
-      'jquery-2.2': 'karma-jquery-2.2.conf.js',
-      'jquery-2.1': 'karma-jquery-2.1.conf.js',
-      docs: 'karma-docs.conf.js',
-      modules: 'karma-modules.conf.js',
-      'modules-ngAnimate': 'karma-modules-ngAnimate.conf.js',
-      'modules-ngMock': 'karma-modules-ngMock.conf.js'
+      jqlite: 'jqlite',
+      jquery: 'jquery',
+      'jquery-2.2': 'jquery-2.2',
+      'jquery-2.1': 'jquery-2.1',
+      docs: 'docs',
+      modules: 'modules',
+      'modules-ngAnimate': 'modules-ngAnimate',
+      'modules-ngMock': 'modules-ngMock'
     },
 
 
     autotest: {
-      jqlite: 'karma-jqlite.conf.js',
-      jquery: 'karma-jquery.conf.js',
-      'jquery-2.2': 'karma-jquery-2.2.conf.js',
-      'jquery-2.1': 'karma-jquery-2.1.conf.js',
-      modules: 'karma-modules.conf.js',
-      docs: 'karma-docs.conf.js'
+      jqlite: 'jqlite',
+      jquery: 'jquery',
+      'jquery-2.2': 'jquery-2.2',
+      'jquery-2.1': 'jquery-2.1',
+      modules: 'modules',
+      docs: 'docs'
     },
 
 
@@ -270,24 +271,24 @@ module.exports = function(grunt) {
   });
 
   //alias tasks
-  grunt.registerTask('test', 'Run unit and docs tests with Karma', [
+  grunt.registerTask('test', 'Run unit and docs tests', [
     'package',
     'test:unit',
     'test:promises-aplus',
     'tests:docs'
   ]);
-  grunt.registerTask('test:jqlite', 'Run the unit tests with Karma' , ['tests:jqlite']);
-  grunt.registerTask('test:jquery', 'Run the jQuery (latest) unit tests with Karma', ['tests:jquery']);
-  grunt.registerTask('test:jquery-2.2', 'Run the jQuery 2.2 unit tests with Karma', ['tests:jquery-2.2']);
-  grunt.registerTask('test:jquery-2.1', 'Run the jQuery 2.1 unit tests with Karma', ['tests:jquery-2.1']);
-  grunt.registerTask('test:modules', 'Run the Karma module tests with Karma', [
+  grunt.registerTask('test:jqlite', 'Run the unit tests' , ['tests:jqlite']);
+  grunt.registerTask('test:jquery', 'Run the jQuery (latest) unit tests', ['tests:jquery']);
+  grunt.registerTask('test:jquery-2.2', 'Run the jQuery 2.2 unit tests', ['tests:jquery-2.2']);
+  grunt.registerTask('test:jquery-2.1', 'Run the jQuery 2.1 unit tests', ['tests:jquery-2.1']);
+  grunt.registerTask('test:modules', 'Run the module tests', [
     'build',
     'tests:modules',
     'tests:modules-ngAnimate',
     'tests:modules-ngMock'
   ]);
-  grunt.registerTask('test:docs', 'Run the doc-page tests with Karma', ['package', 'tests:docs']);
-  grunt.registerTask('test:unit', 'Run unit, jQuery and Karma module tests with Karma', [
+  grunt.registerTask('test:docs', 'Run the doc-page tests', ['package', 'tests:docs']);
+  grunt.registerTask('test:unit', 'Run unit, jQuery and module tests', [
     'test:jqlite',
     'test:jquery',
     'test:jquery-2.2',

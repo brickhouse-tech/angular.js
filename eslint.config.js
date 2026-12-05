@@ -815,7 +815,7 @@ module.exports = [
         'urlIsSameOriginAsBaseUrl': false,
         'urlIsAllowedOriginFactory': false,
 
-        /* karma */
+        /* test helpers */
         'dump': false,
         'they': false,
         'fthey': false,
