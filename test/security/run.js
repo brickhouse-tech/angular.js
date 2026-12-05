@@ -4,7 +4,8 @@
  * Runs every advisory in advisories.js against a build of AngularJS.
  *
  *   node test/security/run.js                 checks build/ is not vulnerable
- *   node test/security/run.js --upstream      checks angular@1.8.3 IS vulnerable (proves each PoC fires)
+ *   node test/security/run.js --upstream      checks angular@1.8.3 IS vulnerable (proves each PoC fires);
+ *                                             needs `node scripts/fetch-test-deps.js` first
  *   node test/security/run.js --readme=check  fails if the README table drifts from advisories.js
  *   node test/security/run.js --readme=write  regenerates the README table
  */
@@ -22,7 +23,7 @@ var readmeArg = args.filter(function(a) { return a.indexOf('--readme=') === 0; }
 
 var FILES = upstream ?
   ['angular-upstream/angular.js', 'angular-sanitize-upstream/angular-sanitize.js', 'angular-resource-upstream/angular-resource.js']
-    .map(function(f) { return path.join(ROOT, 'node_modules', f); }) :
+    .map(function(f) { return path.join(ROOT, 'cache', 'test-deps', f); }) :
   minified ?
     ['angular.min.js', 'angular-sanitize.min.js', 'angular-resource.min.js']
       .map(function(f) { return path.join(ROOT, f); }) :

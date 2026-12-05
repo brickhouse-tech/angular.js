@@ -9,7 +9,7 @@
 ## <a name="setup"> Development Setup
 
 This document describes how to set up your development environment to build and test AngularJS, and
-explains the basic mechanics of using `git`, `node`, `yarn` and `grunt`.
+explains the basic mechanics of using `git`, `node` and `npm`.
 
 ### Installing Dependencies
 
@@ -35,10 +35,6 @@ machine:
   to be installed and included in your
   [PATH](http://docs.oracle.com/javase/tutorial/essential/environment/paths.html) variable.
 
-* [Grunt](http://gruntjs.com): We use Grunt as our build system. We're using it as a local dependency,
-  but you can also add the grunt command-line tool globally (with `yarn global add grunt-cli`), which allows
-  you to leave out the `yarn` prefix for all our grunt commands.
-
 ### Forking AngularJS on Github
 
 To contribute code to AngularJS, you must have a GitHub account so you can push code to your own
@@ -51,8 +47,8 @@ Afterwards, go ahead and [fork](http://help.github.com/forking) the
 
 ### Building AngularJS
 
-To build AngularJS, you clone the source code repository and use Grunt to generate the non-minified
-and minified AngularJS files:
+To build AngularJS, you clone the source code repository and run `npm run build` to generate the
+non-minified and minified AngularJS files:
 
 ```shell
 # Clone your Github repository:
@@ -68,11 +64,8 @@ git remote add upstream "https://github.com/angular/angular.js.git"
 yarn install
 
 # Build AngularJS:
-yarn grunt package
+npm run build
 ```
-
-**Note:** If you're using Windows, you must use an elevated command prompt (right click, run as
-Administrator). This is because `yarn grunt package` creates some symbolic links.
 
 The build output is in the `build` directory. It consists of the following files and
 directories:
@@ -145,14 +138,12 @@ to re-run the specs):
 node scripts/unit/run.js --serve=jqlite
 ```
 
-The Grunt tasks `yarn grunt test:unit` and `yarn grunt autotest:jqlite` call the same runner.
+The jQuery 2.1 / 2.2 suites and the security suite load old releases of jQuery and AngularJS that
+are not dependencies of this package. `scripts/fetch-test-deps.js` downloads them into
+`cache/test-deps/`, checks each against its pinned sha512 integrity, and keeps the tarballs so later
+runs work offline. `npm run test:unit`, `npm run test:security` and `npm run test:e2e` run it first.
 
-
-To learn more about all of the preconfigured Grunt tasks run:
-
-```shell
-yarn grunt --help
-```
+`npm test` runs the Promises/A+ compliance suite against `$q`.
 
 
 ### <a name="e2e-tests"></a> Running the End-to-end Test Suite
@@ -307,19 +298,17 @@ Extracting the source code documentation, processing and building the docs is ha
 documentation generation tool [Dgeni][dgeni].
 
 ### Building and viewing the docs locally
-The docs can be built from scratch using grunt:
+The docs can be built from scratch with gulp:
 
 ```shell
-yarn grunt docs
+npm run docs
 ```
-
-This defers the doc-building task to `gulp`.
 
 Note that the docs app is using the local build files to run. This means you might first have to run
 the build:
 
 ```shell
-yarn grunt build
+npm run build
 ```
 
 (This is also necessary if you are making changes to minErrors).
