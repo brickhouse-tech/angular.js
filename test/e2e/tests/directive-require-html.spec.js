@@ -1,10 +1,13 @@
 'use strict';
 
-describe('require parent controller on html element', function() {
-  it('should not use the html element as the parent element', function() {
+var {test, expect} = require('@playwright/test');
+var {loadFixture} = require('./helpers');
 
-    loadFixture('directive-require-html');
+test.describe('require parent controller on html element', function() {
+  test('should not use the html element as the parent element', async function({page}) {
+    await loadFixture(page, 'directive-require-html');
 
-    expect(element(by.id('container')).getText()).toContain('Controller \'requireTargetDirective\', required by directive \'requireDirective\', can\'t be found!');
+    await expect(page.locator('#container')).toContainText(
+      'Controller \'requireTargetDirective\', required by directive \'requireDirective\', can\'t be found!');
   });
 });

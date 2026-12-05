@@ -1,25 +1,24 @@
 'use strict';
 
-describe('Firing a callback on ready', function() {
-  it('should not have the div available immediately', function() {
-    loadFixture('ready');
-    expect(element(by.className('before-ready')).getText())
-      .toBe('');
+var {test, expect} = require('@playwright/test');
+var {loadFixture} = require('./helpers');
+
+test.describe('Firing a callback on ready', function() {
+  test.beforeEach(async function({page}) {
+    await loadFixture(page, 'ready');
   });
 
-  it('should wait for document ready', function() {
-    loadFixture('ready');
-    expect(element(by.className('after-ready')).getText())
-      .toBe('This div is loaded after scripts.');
-    expect(element(by.className('after-ready-method')).getText())
-      .toBe('This div is loaded after scripts.');
+  test('should not have the div available immediately', async function({page}) {
+    await expect(page.locator('.before-ready')).toHaveText('');
   });
 
-  it('should be asynchronous', function() {
-    loadFixture('ready');
-    expect(element(by.className('after-ready-sync')).getText())
-      .toBe('');
-    expect(element(by.className('after-ready-method-sync')).getText())
-      .toBe('');
+  test('should wait for document ready', async function({page}) {
+    await expect(page.locator('.after-ready')).toHaveText('This div is loaded after scripts.');
+    await expect(page.locator('.after-ready-method')).toHaveText('This div is loaded after scripts.');
+  });
+
+  test('should be asynchronous', async function({page}) {
+    await expect(page.locator('.after-ready-sync')).toHaveText('');
+    await expect(page.locator('.after-ready-method-sync')).toHaveText('');
   });
 });

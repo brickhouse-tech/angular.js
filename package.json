@@ -66,10 +66,12 @@
     "test-i18n": "jasmine-node i18n/spec",
     "test-i18n-ucd": "jasmine-node i18n/ucd/spec",
     "test:security": "node test/security/run.js && node test/security/run.js --min && node test/security/run.js --upstream && node test/security/run.js --readme=check",
-    "test:unit": "for c in karma-jqlite.conf.js karma-jquery.conf.js karma-modules.conf.js karma-modules-ngMock.conf.js karma-modules-ngAnimate.conf.js; do karma start $c --single-run --browsers ChromeHeadlessNoSandbox --reporters dots || exit 1; done"
+    "test:unit": "for c in karma-jqlite.conf.js karma-jquery.conf.js karma-modules.conf.js karma-modules-ngMock.conf.js karma-modules-ngAnimate.conf.js; do karma start $c --single-run --browsers ChromeHeadlessNoSandbox --reporters dots || exit 1; done",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@stylistic/eslint-plugin": "^6.0.1",
     "angular-resource-upstream": "npm:angular-resource@^1.8.3",
     "angular-sanitize-upstream": "npm:angular-sanitize@^1.8.3",
@@ -87,7 +89,6 @@
     "grunt": "^1.4.1",
     "grunt-cli": "^1.2.0",
     "grunt-contrib-clean": "^1.0.0",
-    "grunt-contrib-connect": "^1.0.2",
     "grunt-contrib-copy": "^1.0.0",
     "grunt-ddescribe-iit": "~0.0.1",
     "grunt-merge-conflict": "~0.0.1",
@@ -122,9 +123,6 @@
     "q-io": "^1.10.9",
     "sax": "^1.1.1",
     "semver": "^5.4.1",
-    "serve-favicon": "^2.3.0",
-    "serve-index": "^1.8.0",
-    "serve-static": "^1.11.1",
     "shelljs": "^0.7.5",
     "stringmap": "^0.2.2"
   },
