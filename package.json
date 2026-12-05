@@ -119,6 +119,12 @@
         "minimatch": "^11.0.10"
       },
       "underscore": "^1.13.8"
+    },
+    "jasmine": {
+      "glob": "^15.0.0"
+    },
+    "jasmine-browser-runner": {
+      "glob": "^15.0.0"
     }
   }
 }
