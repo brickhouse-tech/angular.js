@@ -50,10 +50,26 @@ jobs:
       - name: Promises/A+ compliance ($q)
         run: npm test
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint
+        run: npm run lint
+
   # Aggregate gate — single stable required check `gate` (see brickhouse-tech/github-ops).
   gate:
     name: gate
-    needs: [build-and-test]
+    needs: [build-and-test, lint]
     runs-on: ubuntu-latest
     if: always()
     steps:
