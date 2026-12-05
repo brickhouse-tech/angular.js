@@ -271,7 +271,7 @@ module.exports = function(grunt) {
   });
 
   //alias tasks
-  grunt.registerTask('test', 'Run unit and docs tests with Karma', [
+  grunt.registerTask('test', 'Run unit and docs tests', [
     'package',
     'test:unit',
     'test:promises-aplus',
