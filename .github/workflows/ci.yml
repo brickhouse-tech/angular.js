@@ -3,8 +3,8 @@ name: ci
 on:
   push:
     branches: [master, security/*]
+  # Any base, so each PR in a stack gets checks against the branch below it.
   pull_request:
-    branches: [master]
   # auto-release.yml waits on this workflow for the tagged ref.
   workflow_call:
 
