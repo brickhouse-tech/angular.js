@@ -333,9 +333,10 @@ function baseExtend(dst, objs, deep) {
       var key = keys[j];
       var src = obj[key];
 
-      // Security fix: Block prototype pollution via __proto__, constructor, and prototype
-      // (CVE-2020-7676)
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      // Never copy a `__proto__` key (e.g. from JSON.parse): assigning it would replace the
+      // destination's prototype. `constructor` and `prototype` are copied as plain data, as in
+      // upstream; assigning them cannot pollute any prototype (GHSA-f8wh-vgm3-26r6, F8).
+      if (key === '__proto__') {
         continue;
       }
 

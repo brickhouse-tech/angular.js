@@ -11654,6 +11654,24 @@ describe('$compile', function() {
       expect(element.find('area').attr('href')).toEqual('http://example.com/region');
     }));
 
+    it('should check svg image ng-href against the image allow-list (GHSA-f8wh-vgm3-26r6)', function() {
+      module(function($compileProvider) {
+        $compileProvider.imgSrcSanitizationTrustedUrlList(/^\s*https:\/\/trusted\.example\//);
+      });
+      inject(function($compile, $rootScope) {
+        $rootScope.v = 'https://evil.example/track.png';
+        element = $compile('<div><svg><image ng-href="{{v}}"></image></svg></div>')($rootScope);
+        $rootScope.$digest();
+        // Browsers write ng-href on SVG elements to xlink:href (SVGAnimatedString); jsdom writes href.
+        var image = element.find('image');
+        expect(image.attr('href') || image.attr('xlink:href')).toBe('unsafe:https://evil.example/track.png');
+
+        $rootScope.v = 'https://trusted.example/ok.png';
+        $rootScope.$digest();
+        expect(image.attr('href') || image.attr('xlink:href')).toBe('https://trusted.example/ok.png');
+      });
+    });
+
     it('should not sanitize href on elements other than anchor and area', inject(function($compile, $rootScope) {
       element = $compile('<div href="{{testUrl}}"></div>')($rootScope);
       $rootScope.testUrl = 'javascript:doEvilStuff()';

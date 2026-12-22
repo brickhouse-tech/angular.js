@@ -160,7 +160,9 @@ module.exports = [
     exploit: function(env) {
       var values = [
         compiledAttr(env, '<div><svg><image href="{{u}}"></image></svg></div>', {u: EVIL}, 'image', 'href'),
-        compiledAttr(env, '<div><svg><image ng-attr-href="{{u}}"></image></svg></div>', {u: EVIL}, 'image', 'href')
+        compiledAttr(env, '<div><svg><image ng-attr-href="{{u}}"></image></svg></div>', {u: EVIL}, 'image', 'href'),
+        // ng-href was still unchecked through 1.10.18 (GHSA-f8wh-vgm3-26r6, F4).
+        compiledAttr(env, '<div><svg><image ng-href="{{u}}"></image></svg></div>', {u: EVIL}, 'image', 'href')
       ];
       return values.some(leaksEvil) ? 'image href kept ' + values.join(' ') : null;
     }

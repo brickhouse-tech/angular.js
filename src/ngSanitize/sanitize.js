@@ -362,6 +362,22 @@ function $SanitizeProvider() {
           'radialGradient,rect,stop,svg,switch,text,title,tspan');
 
   // Blocked Elements (will be stripped)
+  // Removes `<style ...</style>` blocks, matching what /<style[\s\S]*?<\/style>/gi removed, in one
+  // forward pass. The RegExp rescanned to the end of the input for every unclosed `<style`, which
+  // made $sanitize quadratic (GHSA-f8wh-vgm3-26r6, F5).
+  function stripStyleElements(html) {
+    var openRe = /<style/gi, closeRe = /<\/style>/gi, out = '', pos = 0, open, close;
+    while ((open = openRe.exec(html))) {
+      closeRe.lastIndex = open.index + 6;
+      close = closeRe.exec(html);
+      // No closing tag after this opening tag means none after any later one either.
+      if (!close) break;
+      out += html.slice(pos, open.index);
+      pos = openRe.lastIndex = close.index + 8;
+    }
+    return pos ? out + html.slice(pos) : html;
+  }
+
   var blockedElements = stringToMap('script,style');
 
   var validElements = extend({},
@@ -449,7 +465,7 @@ function $SanitizeProvider() {
       // Security fix: Strip <style> elements before parsing.
       // Prevents CSS-based XSS via expression(), url(javascript:), -moz-binding in IE/Edge.
       // (CVE-2022-25869)
-      html = html.replace(/<style[\s\S]*?<\/style>/gi, '');
+      html = stripStyleElements(html);
       // We add this dummy element to ensure that the rest of the content is parsed as expected
       // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the `<head>` tag.
       html = '<remove></remove>' + html;
@@ -469,7 +485,7 @@ function $SanitizeProvider() {
       // and -moz-binding before the sanitizer has a chance to block them.
       // Since <style> is a blocked element anyway, removing it early is safe.
       // (CVE-2022-25869)
-      html = html.replace(/<style[\s\S]*?<\/style>/gi, '');
+      html = stripStyleElements(html);
 
       inertBodyElement.innerHTML = html;
 
