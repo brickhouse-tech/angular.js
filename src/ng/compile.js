@@ -3867,8 +3867,9 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           (nodeName === 'link' && attrNormalizedName === 'href')
       ) {
         return $sce.RESOURCE_URL;
-      } else if (nodeName === 'a' && (attrNormalizedName === 'href' ||
-                                 attrNormalizedName === 'ngHref')) {
+      } else if ((nodeName === 'a' || nodeName === 'area') &&
+                 (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref')) {
+        // <area href> is a link like <a href> (CVE-2026-155758).
         return $sce.URL;
       }
     }

@@ -472,6 +472,42 @@ describe('SCE', function() {
         }
       ));
 
+      it('should not let * match across the userinfo into the host (CVE-2026-155759)', runTest(
+        {
+          trustedUrls: ['https://myapp-*.example.com/**', 'https://example.com:*/**'],
+          bannedUrls: []
+        }, function($sce) {
+          expect($sce.getTrustedResourceUrl('https://myapp-1.example.com/t.html')).toEqual('https://myapp-1.example.com/t.html');
+          expect($sce.getTrustedResourceUrl('https://example.com:8443/t.html')).toEqual('https://example.com:8443/t.html');
+          expect(function() { $sce.getTrustedResourceUrl('https://myapp-x@evil.example.com/t.html'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://myapp-x@evil.example.com/t.html');
+          expect(function() { $sce.getTrustedResourceUrl('https://example.com:x@evil/t.html'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://example.com:x@evil/t.html');
+        }
+      ));
+
+      it('should match several * wildcards in one matcher (CVE-2026-133441)', runTest(
+        {
+          trustedUrls: ['https://example.com/scripts/*-v*.js'],
+          bannedUrls: ['https://example.com/scripts/*-v*-beta.js']
+        }, function($sce) {
+          expect($sce.getTrustedResourceUrl('https://example.com/scripts/app-v2.js')).toEqual('https://example.com/scripts/app-v2.js');
+          expect($sce.getTrustedResourceUrl('https://example.com/scripts/a-b-v-v3.js')).toEqual('https://example.com/scripts/a-b-v-v3.js');
+          expect(function() { $sce.getTrustedResourceUrl('https://example.com/scripts/app-v2-beta.js'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://example.com/scripts/app-v2-beta.js');
+          expect(function() { $sce.getTrustedResourceUrl('https://example.com/scripts/app.js'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://example.com/scripts/app.js');
+        }
+      ));
+
+      it('should still return the string matchers as RegExps from the list getters', function() {
+        module(function($sceDelegateProvider) {
+          $sceDelegateProvider.trustedResourceUrlList(['https://example.com/*']);
+          expect($sceDelegateProvider.trustedResourceUrlList()[0] instanceof RegExp).toBe(true);
+        });
+        inject();
+      });
+
       it('should not accept *** in the string', function() {
         expect(function() {
           runTest({trustedUrls: ['http://***']}, null)();

@@ -84,6 +84,55 @@ function srcsetFuzzLeak(env) {
 
 module.exports = [
   {
+    id: 'CVE-2026-133441',
+    ghsa: null,
+    severity: 'Medium',
+    summary: 'ReDoS in a `$sceDelegate` resource URL string matcher with multiple `*` wildcards',
+    kind: 'redos',
+    config: ['$sceDelegateProvider', function($sceDelegateProvider) {
+      $sceDelegateProvider.trustedResourceUrlList(['https://example.com/scripts/*-v*-v*.js']);
+    }],
+    measure: function(env, n) {
+      // Three '*' make the vulnerable RegExp cubic, so a slow CI runner still shows the blow-up
+      // clearly; n / 16 keeps the vulnerable run to about a second.
+      var url = 'https://example.com/scripts/' + '-v'.repeat(n / 16) + 'x';
+      return function() { try { env.get('$sce').getTrustedResourceUrl(url); } catch (e) { /* rejected, as expected */ } };
+    }
+  },
+  {
+    id: 'CVE-2026-155758',
+    ghsa: null,
+    severity: 'High',
+    summary: '`<area href>` is not sanitized when bound with interpolation, `ng-href` or `ng-attr-href` (XSS)',
+    kind: 'exploit',
+    exploit: function(env) {
+      var js = 'javascript:alert(1)'; // eslint-disable-line no-script-url -- the payload under test
+      var values = [
+        compiledAttr(env, '<map><area href="{{u}}"></map>', {u: js}, 'area', 'href'),
+        compiledAttr(env, '<map><area ng-href="{{u}}"></map>', {u: js}, 'area', 'href'),
+        compiledAttr(env, '<map><area ng-attr-href="{{u}}"></map>', {u: js}, 'area', 'href')
+      ];
+      var live = values.filter(function(v) { return v != null && /^\s*javascript:/i.test(v); });
+      return live.length ? 'area href kept ' + live.join(' | ') : null;
+    }
+  },
+  {
+    id: 'CVE-2026-155759',
+    ghsa: null,
+    severity: 'Medium',
+    summary: '`$sceDelegate` resource URL `*` wildcard matches across the URL userinfo into an untrusted host',
+    kind: 'exploit',
+    config: ['$sceDelegateProvider', function($sceDelegateProvider) {
+      $sceDelegateProvider.trustedResourceUrlList(['https://myapp-*.example.com/**', 'https://example.com:*/**']);
+    }],
+    exploit: function(env) {
+      var accepted = ['https://myapp-x@evil.example.com/t.html', 'https://example.com:x@evil/t.html'].filter(function(url) {
+        try { env.get('$sce').getTrustedResourceUrl(url); return true; } catch (e) { return false; }
+      });
+      return accepted.length ? 'untrusted host accepted as RESOURCE_URL: ' + accepted.join(' ') : null;
+    }
+  },
+  {
     id: 'CVE-2026-11998',
     ghsa: 'GHSA-7x27-g8rg-x87w',
     severity: 'High',

@@ -1,5 +1,5 @@
 /**
- * @license AngularJS v1.10.12-local+sha.02d03cb0d
+ * @license AngularJS v1.10.18-local+sha.318f7429a
  * (c) 2010-2020 Google LLC. http://angularjs.org
  * License: MIT
  */
@@ -99,7 +99,7 @@ function isValidObjectMaxDepth(maxDepth) {
 function minErr(module, ErrorConstructor) {
   ErrorConstructor = ErrorConstructor || Error;
 
-  var url = 'https://errors.angularjs.org/1.10.12-local+sha.02d03cb0d/';
+  var url = 'https://errors.angularjs.org/1.10.18-local+sha.318f7429a/';
   var regex = url.replace('.', '\\.') + '[\\s\\S]*';
   var errRegExp = new RegExp(regex, 'g');
 
@@ -2838,10 +2838,10 @@ function toDebugString(obj, maxDepth) {
 var version = {
   // These placeholder strings will be replaced by grunt's `build` task.
   // They need to be double- or single-quoted.
-  full: '1.10.12-local+sha.02d03cb0d',
+  full: '1.10.18-local+sha.318f7429a',
   major: 1,
   minor: 10,
-  dot: 12,
+  dot: 18,
   codeName: 'snapshot'
 };
 
@@ -2993,7 +2993,7 @@ function publishExternalAPI(angular) {
       });
     }
   ])
-  .info({ angularVersion: '1.10.12-local+sha.02d03cb0d' });
+  .info({ angularVersion: '1.10.18-local+sha.318f7429a' });
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -11199,8 +11199,9 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           (nodeName === 'link' && attrNormalizedName === 'href')
       ) {
         return $sce.RESOURCE_URL;
-      } else if (nodeName === 'a' && (attrNormalizedName === 'href' ||
-                                 attrNormalizedName === 'ngHref')) {
+      } else if ((nodeName === 'a' || nodeName === 'area') &&
+                 (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref')) {
+        // <area href> is a link like <a href> (CVE-2026-155758).
         return $sce.URL;
       }
     }
@@ -20136,17 +20137,22 @@ function adjustMatcher(matcher) {
     return matcher;
   } else if (isString(matcher)) {
     // Strings match exactly except for 2 wildcards - '*' and '**'.
-    // '*' matches any character except those from the set ':/.?&'.
+    // '*' matches any character except those from the set ':/.?&;@'. '@' is excluded so that '*'
+    // cannot match across a URL's userinfo into its host (CVE-2026-155759).
     // '**' matches any character (like .* in a RegExp).
     // More than 2 *'s raises an error as it's ill defined.
     if (matcher.indexOf('***') > -1) {
       throw $sceMinErr('iwcard',
           'Illegal sequence *** in string matcher.  String: {0}', matcher);
     }
-    matcher = escapeForRegexp(matcher).
+    var regexp = new RegExp('^' + escapeForRegexp(matcher).
                   replace(/\\\*\\\*/g, '.*').
-                  replace(/\\\*/g, '[^:/.?&;]*');
-    return new RegExp('^' + matcher + '$');
+                  replace(/\\\*/g, '[^:/.?&;@]*') + '$');
+    // The RegExp backtracks super-linearly when a matcher has several '*' wildcards
+    // (CVE-2026-133441), so URLs are matched with a linear-time glob matcher instead. The RegExp is
+    // still returned so that the trusted/banned list getters keep their documented shape.
+    Object.defineProperty(regexp, '$$globMatch', {value: globMatcher(matcher)});
+    return regexp;
   } else if (isRegExp(matcher)) {
     // The only other type of matcher allowed is a Regexp.
     // Match entire URL / disallow partial matches.
@@ -20159,6 +20165,50 @@ function adjustMatcher(matcher) {
     throw $sceMinErr('imatcher',
         'Matchers may only be "self", string patterns or RegExp objects');
   }
+}
+
+
+// Matches a string matcher against a URL in O(url.length * matcher.length) time by simulating the
+// pattern's NFA: each state is a position in the token list, and '*' / '**' states can stay put.
+function globMatcher(pattern) {
+  var STAR = 1, ANY = 2, tokens = [], i = 0;
+  while (i < pattern.length) {
+    if (pattern.charAt(i) === '*') {
+      if (pattern.charAt(i + 1) === '*') { tokens.push(ANY); i += 2; } else { tokens.push(STAR); i++; }
+    } else {
+      tokens.push(pattern.charAt(i++));
+    }
+  }
+  var last = tokens.length;
+  function close(states) {
+    for (var k = 0; k < last; k++) {
+      if (states[k] && (tokens[k] === STAR || tokens[k] === ANY)) states[k + 1] = true;
+    }
+    return states;
+  }
+  return function(url) {
+    var states = close(new Array(last + 1)), next;
+    states[0] = true;
+    states = close(states);
+    for (var j = 0; j < url.length; j++) {
+      var c = url.charAt(j), any = false;
+      next = new Array(last + 1);
+      for (var k = 0; k < last; k++) {
+        if (!states[k]) continue;
+        var t = tokens[k];
+        if (t === ANY || (t === STAR && ':/.?&;@'.indexOf(c) === -1)) {
+          next[k] = true;
+          any = true;
+        } else if (t === c) {
+          next[k + 1] = true;
+          any = true;
+        }
+      }
+      if (!any) return false;
+      states = close(next);
+    }
+    return !!states[last];
+  };
 }
 
 
@@ -20390,6 +20440,7 @@ function $SceDelegateProvider() {
         return urlIsSameOrigin(parsedUrl) || urlIsSameOriginAsBaseUrl(parsedUrl);
       } else {
         // definitely a regex.  See adjustMatchers()
+        if (matcher.$$globMatch) return matcher.$$globMatch(parsedUrl.href);
         return !!matcher.exec(parsedUrl.href);
       }
     }

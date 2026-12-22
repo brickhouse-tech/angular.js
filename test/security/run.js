@@ -72,7 +72,9 @@ function check(advisory) {
 function readmeTable() {
   var rows = advisories.map(function(a, i) {
     var status = a.kind === 'mitigation' ? 'Mitigated (IE only, see note)' : 'Fixed';
-    return '| ' + (i + 1) + ' | [' + a.id + '](https://github.com/advisories/' + a.ghsa + ') | ' + a.severity + ' | ' + a.summary + ' | ' + status + ' |';
+    // New CVEs can reach NVD before GitHub's advisory database; link NVD until a GHSA exists.
+    var link = a.ghsa ? 'https://github.com/advisories/' + a.ghsa : 'https://nvd.nist.gov/vuln/detail/' + a.id;
+    return '| ' + (i + 1) + ' | [' + a.id + '](' + link + ') | ' + a.severity + ' | ' + a.summary + ' | ' + status + ' |';
   });
   return [
     '| # | Advisory | Severity | Issue | Status |',
