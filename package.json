@@ -3,7 +3,7 @@
   "version": "1.10.18",
   "license": "MIT",
   "branchVersion": "^1.8.0",
-  "branchPattern": "1.8.*",
+  "branchPattern": "1.10.*",
   "distTag": "next",
   "repository": {
     "type": "git",
@@ -61,7 +61,7 @@
   "scripts": {
     "build": "node scripts/build.js && cp build/angular.js build/angular-animate.js build/angular-aria.js build/angular-cookies.js build/angular-loader.js build/angular-message-format.js build/angular-messages.js build/angular-mocks.js build/angular-parse-ext.js build/angular-resource.js build/angular-route.js build/angular-sanitize.js build/angular-touch.js . && npx terser angular.js -o angular.min.js --source-map \"filename=angular.min.js.map\" -c -m && for m in angular-animate angular-aria angular-cookies angular-loader angular-message-format angular-messages angular-mocks angular-parse-ext angular-resource angular-route angular-sanitize angular-touch; do npx terser $m.js -o $m.min.js --source-map \"filename=$m.min.js.map\" -c -m; done",
     "docs": "gulp --gulpfile docs/gulpfile.js",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run build && node scripts/check-version-stamp.js",
     "lint": "eslint .",
     "test": "node scripts/build.js promises-aplus-adapter && promises-aplus-tests tmp/promises-aplus-adapter++.js --timeout 2000",
     "test-i18n": "jasmine \"i18n/spec/**/*Spec.js\"",
