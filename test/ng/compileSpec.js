@@ -11640,7 +11640,21 @@ describe('$compile', function() {
       expect(element.attr('href')).toEqual('unsafe:javascript:foo()');
     }));
 
-    it('should not sanitize href on elements other than anchor', inject(function($compile, $rootScope) {
+    it('should sanitize non-trusted area[href] values (CVE-2026-155758)', inject(function($rootScope, $compile) {
+      $rootScope.testUrl = 'javascript:foo()';
+      forEach(['href', 'ng-href', 'ng-attr-href'], function(attr) {
+        element = $compile('<map><area ' + attr + '="{{testUrl}}"></map>')($rootScope);
+        $rootScope.$digest();
+        expect(element.find('area').attr('href')).toEqual('unsafe:javascript:foo()');
+      });
+
+      $rootScope.testUrl = 'http://example.com/region';
+      element = $compile('<map><area href="{{testUrl}}"></map>')($rootScope);
+      $rootScope.$digest();
+      expect(element.find('area').attr('href')).toEqual('http://example.com/region');
+    }));
+
+    it('should not sanitize href on elements other than anchor and area', inject(function($compile, $rootScope) {
       element = $compile('<div href="{{testUrl}}"></div>')($rootScope);
       $rootScope.testUrl = 'javascript:doEvilStuff()';
       $rootScope.$apply();
