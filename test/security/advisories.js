@@ -90,10 +90,12 @@ module.exports = [
     summary: 'ReDoS in a `$sceDelegate` resource URL string matcher with multiple `*` wildcards',
     kind: 'redos',
     config: ['$sceDelegateProvider', function($sceDelegateProvider) {
-      $sceDelegateProvider.trustedResourceUrlList(['https://example.com/scripts/*-v*.js']);
+      $sceDelegateProvider.trustedResourceUrlList(['https://example.com/scripts/*-v*-v*.js']);
     }],
     measure: function(env, n) {
-      var url = 'https://example.com/scripts/' + '-v'.repeat(n / 2) + 'x';
+      // Three '*' make the vulnerable RegExp cubic, so a slow CI runner still shows the blow-up
+      // clearly; n / 16 keeps the vulnerable run to about a second.
+      var url = 'https://example.com/scripts/' + '-v'.repeat(n / 16) + 'x';
       return function() { try { env.get('$sce').getTrustedResourceUrl(url); } catch (e) { /* rejected, as expected */ } };
     }
   },
