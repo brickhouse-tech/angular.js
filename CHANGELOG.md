@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.18](https://github.com/brickhouse-tech/angular.js/compare/v1.10.17...v1.10.18) (2026-12-22)
+
+### Bug Fixes
+
+* **security:** fix CVE-2026-133441, CVE-2026-155758 and CVE-2026-155759 ([f4f7ab0](https://github.com/brickhouse-tech/angular.js/commit/f4f7ab0ad8052a9ca339b31cd9a531358e2b4b01))
+
 ## [1.10.17](https://github.com/brickhouse-tech/angular.js/compare/v1.10.16...v1.10.17) (2026-12-21)
 
 ## [1.10.16](https://github.com/brickhouse-tech/angular.js/compare/v1.10.15...v1.10.16) (2026-12-05)
