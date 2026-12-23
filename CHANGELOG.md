@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.20](https://github.com/brickhouse-tech/angular.js/compare/v1.10.19...v1.10.20) (2026-12-23)
+
+### Bug Fixes
+
+* **security:** resolve the remaining GHSA-f8wh-vgm3-26r6 findings ([4c69b27](https://github.com/brickhouse-tech/angular.js/commit/4c69b27c4e219a9bf5e3bb01872917146e441d7c))
+
 ## [1.10.19](https://github.com/brickhouse-tech/angular.js/compare/v1.10.18...v1.10.19) (2026-12-22)
 
 ### Bug Fixes
