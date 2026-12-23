@@ -1,5 +1,5 @@
 /**
- * @license AngularJS v1.10.18-local+sha.318f7429a
+ * @license AngularJS v1.10.20-local+sha.4c69b27c4
  * (c) 2010-2020 Google LLC. http://angularjs.org
  * License: MIT
  */
@@ -99,7 +99,7 @@ function isValidObjectMaxDepth(maxDepth) {
 function minErr(module, ErrorConstructor) {
   ErrorConstructor = ErrorConstructor || Error;
 
-  var url = 'https://errors.angularjs.org/1.10.18-local+sha.318f7429a/';
+  var url = 'https://errors.angularjs.org/1.10.20-local+sha.4c69b27c4/';
   var regex = url.replace('.', '\\.') + '[\\s\\S]*';
   var errRegExp = new RegExp(regex, 'g');
 
@@ -472,9 +472,10 @@ function baseExtend(dst, objs, deep) {
       var key = keys[j];
       var src = obj[key];
 
-      // Security fix: Block prototype pollution via __proto__, constructor, and prototype
-      // (CVE-2020-7676)
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      // Never copy a `__proto__` key (e.g. from JSON.parse): assigning it would replace the
+      // destination's prototype. `constructor` and `prototype` are copied as plain data, as in
+      // upstream; assigning them cannot pollute any prototype (GHSA-f8wh-vgm3-26r6, F8).
+      if (key === '__proto__') {
         continue;
       }
 
@@ -2838,10 +2839,10 @@ function toDebugString(obj, maxDepth) {
 var version = {
   // These placeholder strings will be replaced by grunt's `build` task.
   // They need to be double- or single-quoted.
-  full: '1.10.18-local+sha.318f7429a',
+  full: '1.10.20-local+sha.4c69b27c4',
   major: 1,
   minor: 10,
-  dot: 18,
+  dot: 20,
   codeName: 'snapshot'
 };
 
@@ -2993,7 +2994,7 @@ function publishExternalAPI(angular) {
       });
     }
   ])
-  .info({ angularVersion: '1.10.18-local+sha.318f7429a' });
+  .info({ angularVersion: '1.10.20-local+sha.4c69b27c4' });
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -11184,7 +11185,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       } else if (attrNormalizedName === 'xlinkHref' ||
           // Security fix: SVG <image> elements can use `href` (without xlink: prefix) to load
           // external resources. Sanitize href on SVG image elements. (SNYK-JS-ANGULAR-9919773)
-          (nodeName === 'image' && attrNormalizedName === 'href')) {
+          // `ng-href` normalizes to `ngHref` and must be covered too (GHSA-f8wh-vgm3-26r6, F4).
+          (nodeName === 'image' && (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref'))) {
         // Some xlink:href are okay, most aren't
         if (nodeName === 'image') return $sce.MEDIA_URL;
         if (nodeName === 'a') return $sce.URL;

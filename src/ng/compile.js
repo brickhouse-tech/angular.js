@@ -3852,7 +3852,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       } else if (attrNormalizedName === 'xlinkHref' ||
           // Security fix: SVG <image> elements can use `href` (without xlink: prefix) to load
           // external resources. Sanitize href on SVG image elements. (SNYK-JS-ANGULAR-9919773)
-          (nodeName === 'image' && attrNormalizedName === 'href')) {
+          // `ng-href` normalizes to `ngHref` and must be covered too (GHSA-f8wh-vgm3-26r6, F4).
+          (nodeName === 'image' && (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref'))) {
         // Some xlink:href are okay, most aren't
         if (nodeName === 'image') return $sce.MEDIA_URL;
         if (nodeName === 'a') return $sce.URL;

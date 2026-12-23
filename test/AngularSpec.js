@@ -815,6 +815,25 @@ describe('angular', function() {
       expect(dst.jqObject.nodeName).toBeUndefined(); // i.e it is a jqLite/jQuery object
     });
 
+    it('should copy constructor and prototype keys as data, like upstream (GHSA-f8wh-vgm3-26r6)', function() {
+      var src = {constructor: 'c', prototype: 'p', a: 1};
+      expect(Object.keys(extend({}, src))).toEqual(['constructor', 'prototype', 'a']);
+      expect(Object.keys(merge({}, src))).toEqual(['constructor', 'prototype', 'a']);
+
+      var nested = JSON.parse('{"constructor": {"prototype": {"polluted": 1}}}');
+      merge({}, nested);
+      extend({}, nested);
+      expect({}.polluted).toBeUndefined();
+      expect(Object.prototype.polluted).toBeUndefined();
+    });
+
+    it('should not extend the __proto__ property', function() {
+      var dst = extend({}, JSON.parse('{"__proto__": {"xxx": "polluted"}}'));
+      expect(Object.getPrototypeOf(dst)).toBe(Object.prototype);
+      expect(dst.xxx).toBeUndefined();
+      expect({}.xxx).toBeUndefined();
+    });
+
     it('should not merge the __proto__ property', function() {
       var src = JSON.parse('{ "__proto__": { "xxx": "polluted" } }');
       var dst = {};

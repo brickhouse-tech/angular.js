@@ -3,7 +3,7 @@
 /*
  * Runs every advisory in advisories.js against a build of AngularJS.
  *
- *   node test/security/run.js                 checks build/ is not vulnerable
+ *   node test/security/run.js                 checks build/ is not vulnerable (advisories.js and regressions.js)
  *   node test/security/run.js --upstream      checks angular@1.8.3 IS vulnerable (proves each PoC fires);
  *                                             needs `node scripts/fetch-test-deps.js` first
  *   node test/security/run.js --readme=check  fails if the README table drifts from advisories.js
@@ -14,6 +14,7 @@ var fs = require('fs');
 var path = require('path');
 var JSDOM = require('jsdom').JSDOM;
 var advisories = require('./advisories');
+var regressions = require('./regressions');
 
 var ROOT = path.resolve(__dirname, '../..');
 var args = process.argv.slice(2);
@@ -110,7 +111,8 @@ if (readmeArg) {
 }
 
 var failures = 0;
-advisories.forEach(function(advisory) {
+// Regressions only exist in LTS builds, so they are not expected to reproduce upstream.
+(upstream ? advisories : advisories.concat(regressions)).forEach(function(advisory) {
   var result = check(advisory);
   var ok = upstream ? result.vulnerable : !result.vulnerable;
   if (!ok) failures++;

@@ -151,6 +151,12 @@ describe('HTML', function() {
     expectHTML('a<STyle \n>\n\revil\n\r</stYle\n>c.').toEqual('ac.');
   });
 
+  it('should remove several style blocks and keep text after an unclosed <style (GHSA-f8wh-vgm3-26r6)', function() {
+    expectHTML('a<style>x</style>b<STYLE>y</STYLE>c').toEqual('abc');
+    expectHTML('a<style>x</style>b<style').toEqual('ab');
+    expectHTML('<style'.repeat(3) + 'tail').toEqual('');
+  });
+
   it('should remove script and style', function() {
     expectHTML('a<STyle>evil<script></script></stYle>c.').toEqual('ac.');
   });
